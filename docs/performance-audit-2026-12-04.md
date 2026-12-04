@@ -325,3 +325,21 @@ Task 09 remains excluded. Raw final evidence:
 See current-release section of performance-improvements.md for limitations and
 historical checkpoints. No claim of physical-device/global traffic capacity or
 forced cold-start performance is made.
+
+## Release 08 / 10 / 11 implementation
+
+- 08: compact summary and preview DTOs; collection-scoped indexed progress/position
+  queries; full-entry endpoint preserved. Isolated Mongo tests cover owner
+  isolation, ready-entry ordering, counts after writes and unrelated account data.
+- 10: English-only Zod locale barrel in frontend builds; schemas unchanged,
+  compiled validation parity checked. JS gzip total 236889→197798 bytes.
+- 11: hashed JS/CSS entry assets, manifest-generated HTML and immutable hashed
+  asset caching. Same-source/revised-CSS build checks pass. CSS route splitting
+  remains deferred pending selector/cascade isolation; CSS bytes unchanged.
+- 09: still excluded by the user's explicit correction.
+- Measurements and limitations: `docs/performance-improvements.md`,
+  `docs/performance/frontend-delivery-2026-12-04.json`.
+- Production READY `dpl_4fYcBR5EZTVR5ps8JAPa8ZWR9jQY` at EnglishVocab,
+  source `3749c60`, sin1 health confirmed. Three-collection API smoke and hashed
+  asset cache headers pass; synthetic fixture cleaned. Raw evidence:
+  `docs/performance/library-delivery-production-2026-12-04.json`.

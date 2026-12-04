@@ -176,7 +176,8 @@ test(
             },
           ],
         };
-      else if (path.endsWith('/entries')) body = { entries: [entry] };
+      else if (path.endsWith('/entries') || path.endsWith('/preview'))
+        body = { entries: [entry] };
       else if (path === '/api/notebook/list')
         body = {
           rows: [{ entry, progress: null, reviewEnabled: true, saved: true }],

@@ -1,0 +1,123 @@
+{
+  "profile": {
+    "engine": "v24.11.1",
+    "viewport": "390x844",
+    "cpuSlowdown": 4,
+    "latencyMs": 80,
+    "downloadMbps": 5,
+    "uploadMbps": 1,
+    "coldRuns": 5,
+    "auth": "mocked guest",
+    "parse": "V8 SourceTextModule construction, 15 passes, no evaluation"
+  },
+  "builds": {
+    "before": {
+      "totalJsBytes": 875866,
+      "totalJsGzip": 236889,
+      "largestJs": {
+        "path": "chunks/chunk-7Z7QF3FF.js",
+        "bytes": 453825,
+        "gzip": 93390
+      },
+      "totalCssBytes": 136428,
+      "totalCssGzip": 27608,
+      "parseMedianMs": 17.234042000000045,
+      "lcpMedianMs": 1608,
+      "runs": [
+        {
+          "lcp": 2140,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1608,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1588,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1600,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1612,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        }
+      ]
+    },
+    "after": {
+      "totalJsBytes": 614734,
+      "totalJsGzip": 197798,
+      "largestJs": {
+        "path": "assets/app-ZMVAJXSS.js",
+        "bytes": 222998,
+        "gzip": 70140
+      },
+      "totalCssBytes": 136428,
+      "totalCssGzip": 27608,
+      "parseMedianMs": 10.588415999998688,
+      "lcpMedianMs": 1592,
+      "runs": [
+        {
+          "lcp": 1656,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1588,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1592,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1588,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        },
+        {
+          "lcp": 1592,
+          "cls": 1.3981042654028437,
+          "cssReady": true,
+          "overflow": false,
+          "cssCoveragePercent": 19.017357140762893
+        }
+      ],
+      "validatorChunk": {
+        "path": "dist/chunks/chunk-PP3IF5CF.js",
+        "bytes": 192676,
+        "gzip": 54294,
+        "locales": [
+          "node_modules/zod/v4/locales/en.js"
+        ]
+      }
+    }
+  }
+}

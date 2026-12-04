@@ -1,4 +1,8 @@
-import type { Topic, SharedCollectionId } from '../../../../src/domain/types.js';
+import type {
+  Topic,
+  TopicSummary,
+  SharedCollectionId,
+} from '../../../../src/domain/types.js';
 import { compareTopics } from '../../../../src/domain/topic-order.js';
 import { sharedTopics } from './collections.js';
 import { userProgress } from '../progress/collections.js';
@@ -35,24 +39,32 @@ export async function loadTopicSummaries(
   userId: string,
   collection: Collection,
 ) {
-  const [topics, progress, positions] = await Promise.all([
-    loadCatalogue(collection),
+  const topics = await loadCatalogue(collection);
+  if (!topics.length) return [];
+  const entryIds = [...new Set(topics.flatMap((topic) => topic.entryIds))];
+  const [progress, positions] = await Promise.all([
     userProgress
-      .find({ userId }, { projection: { _id: 0, entryId: 1 } })
+      .find(
+        { userId, entryId: { $in: entryIds } },
+        { projection: { _id: 0, entryId: 1 } },
+      )
       .toArray(),
     topicLearning
-      .find({ userId }, { projection: { _id: 0, topicId: 1, nextIndex: 1 } })
+      .find(
+        { userId, topicId: { $in: topics.map((topic) => topic.id) } },
+        { projection: { _id: 0, topicId: 1, nextIndex: 1 } },
+      )
       .toArray(),
   ]);
   const learnedIds = new Set(progress.map((item) => item.entryId));
   const positionsByTopic = new Map(
     positions.map((item) => [item.topicId, item.nextIndex]),
   );
-  return topics.map((topic) => ({
+  return topics.map(({ entryIds, ...topic }): TopicSummary => ({
     ...topic,
-    total: topic.entryIds.length,
-    learned: topic.entryIds.filter((id) => learnedIds.has(id)).length,
-    processed: topic.entryIds.filter(
+    total: entryIds.length,
+    learned: entryIds.filter((id) => learnedIds.has(id)).length,
+    processed: entryIds.filter(
       (id, index) =>
         index < (positionsByTopic.get(topic.id) ?? 0) || learnedIds.has(id),
     ).length,

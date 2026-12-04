@@ -11,33 +11,35 @@ test(
   'page navigation reuses data, refreshes stale views and invalidates after writes',
   { timeout: 60_000 },
   async (t) => {
-    const files = new Map<string, Buffer>(
-      await Promise.all(
-        ['index.html', 'app.js', 'app.css'].map(
-          async (name) =>
-            [
-              `/${name === 'index.html' ? '' : name}`,
-              await readFile(new URL(`../../dist/${name}`, import.meta.url)),
-            ] as const,
-        ),
-      ),
-    );
-    const server = createServer((request, response) => {
-      const body = files.get(request.url ?? '/');
-      response.writeHead(body ? 200 : 404, {
-        'Content-Type': request.url?.endsWith('.js')
-          ? 'text/javascript'
-          : request.url?.endsWith('.css')
-            ? 'text/css'
-            : 'text/html',
-      });
-      response.end(body);
+    const server = createServer(async (request, response) => {
+      const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+      if (pathname.includes('..')) return void response.writeHead(404).end();
+      try {
+        const name = pathname === '/' ? '/index.html' : pathname;
+        const body = await readFile(
+          new URL(`../../dist${name}`, import.meta.url),
+        );
+        response.writeHead(200, {
+          'Content-Type': name.endsWith('.js')
+            ? 'text/javascript'
+            : name.endsWith('.css')
+              ? 'text/css'
+              : 'text/html',
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404).end();
+      }
     });
     await new Promise<void>((resolve) =>
       server.listen(0, '127.0.0.1', resolve),
     );
     t.after(
-      () => new Promise<void>((resolve) => server.close(() => resolve())),
+      () =>
+        new Promise<void>((resolve) => {
+          server.closeAllConnections();
+          server.close(() => resolve());
+        }),
     );
     const address = server.address();
     assert.ok(address && typeof address === 'object');
@@ -51,6 +53,7 @@ test(
     const screenshots = new URL('../../.browser-check/', import.meta.url);
     await mkdir(screenshots, { recursive: true });
     let releaseAuth!: () => void;
+    t.after(() => releaseAuth?.());
     const authReady = new Promise<void>((resolve) => {
       releaseAuth = resolve;
     });
@@ -77,7 +80,7 @@ test(
     };
     await page.route('**/api/**', async (route) => {
       const url = new URL(route.request().url());
-      const key = `${route.request().method()} ${url.pathname}${url.search}`;
+      const key = `${route.request().method()} ${url.pathname === '/api/notebook/list' ? '/api/notebook' : url.pathname + url.search}`;
       counts.set(key, (counts.get(key) ?? 0) + 1);
       let body: unknown;
       if (
@@ -129,12 +132,19 @@ test(
             },
           ],
         };
-      } else if (url.pathname.endsWith('/entries')) {
+      } else if (
+        url.pathname.endsWith('/entries') ||
+        url.pathname.endsWith('/preview')
+      ) {
         body = { entries: [entry] };
       } else if (url.pathname.endsWith('/review-preference')) {
         reviewEnabled = JSON.parse(route.request().postData()!).reviewEnabled;
         body = { preference: { entryId: entry.id, reviewEnabled } };
-      } else if (url.pathname === '/api/notebook') {
+      } else if (url.pathname === '/api/notebook/entries/' + entry.id) {
+        body = { row: { entry, progress: null, reviewEnabled, saved: true } };
+      } else if (url.pathname === '/api/transfers/sources/' + entry.id) {
+        body = { sources: [] };
+      } else if (url.pathname === '/api/notebook/list') {
         if (holdNotebook) await holdNotebook;
         if (failNotebook) {
           await route.fulfill({
@@ -144,6 +154,13 @@ test(
           return;
         }
         body = {
+          total: 1,
+          scopeCount: 1,
+          allCount: 1,
+          page: 1,
+          pageSize: 50,
+          enabledCount: reviewEnabled ? 1 : 0,
+          disabledCount: reviewEnabled ? 0 : 1,
           rows: [
             {
               entry,
@@ -174,7 +191,7 @@ test(
         .getByRole('button', { name, exact: true })
         .click();
     const word = () => page.locator('.cloud-word-select');
-    await page.goto(`http://127.0.0.1:${address.port}`);
+    await page.goto(`http://127.0.0.1:${address.port}/#/login`);
     await t.test(
       'authentication uses a responsive, accessible skeleton with reduced motion support',
       async () => {
@@ -200,6 +217,15 @@ test(
           fullPage: true,
         });
         await page.setViewportSize({ width: 390, height: 844 });
+        await page.evaluate(
+          () =>
+            new Promise<void>((ok) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => ok())),
+            ),
+        );
+        await page.waitForFunction(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        );
         assert.ok(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -234,7 +260,9 @@ test(
         holdNotebook = new Promise<void>((resolve) => {
           release = resolve;
         });
-        const firstNotebookRequest = page.waitForRequest('**/api/notebook');
+        const firstNotebookRequest = page.waitForRequest(
+          '**/api/notebook/list?**',
+        );
         await nav('Sổ tay');
         await firstNotebookRequest;
         await nav('Ôn tập');
@@ -271,7 +299,7 @@ test(
         assert.equal(count('/api/library/topic-summaries?collection=ielts'), 1);
         assert.equal(count('/api/notebook'), 1);
         assert.deepEqual(await page.evaluate('window.loadingFlashes'), []);
-        const manualRefresh = page.waitForResponse('**/api/notebook');
+        const manualRefresh = page.waitForResponse('**/api/notebook/list?**');
         await page
           .getByRole('button', { name: 'Làm mới', exact: true })
           .click();
@@ -309,7 +337,7 @@ test(
         await page
           .getByRole('button', { name: 'Bắt đầu học', exact: true })
           .waitFor();
-        assert.equal(count('/api/library/topics/ielts-topic/entries'), 1);
+        assert.equal(count('/api/library/topics/ielts-topic/preview'), 1);
         await page
           .getByRole('button', { name: 'Giao tiếp hằng ngày', exact: true })
           .click();
@@ -324,7 +352,7 @@ test(
     );
 
     await t.test(
-      'stale data stays visible during refresh and after a network error',
+      'expired notebook pages reload without reusing potentially stale rows',
       async () => {
         now += 31_000;
         await page.clock.setFixedTime(now);
@@ -333,17 +361,17 @@ test(
           release = resolve;
         });
         failNotebook = true;
-        const response = page.waitForResponse('**/api/notebook');
+        const response = page.waitForResponse('**/api/notebook/list?**');
         await nav('Sổ tay');
-        await word().waitFor();
-        assert.equal(await page.locator('.loading-skeleton').count(), 0);
+        await page.locator('.loading-skeleton--list').waitFor();
+        assert.equal(await word().count(), 0);
         release();
         holdNotebook = null;
         await response;
         await page.getByText('Test unavailable', { exact: true }).waitFor();
-        assert.equal(await word().isVisible(), true);
+        assert.equal(await word().count(), 0);
         failNotebook = false;
-        const retry = page.waitForResponse('**/api/notebook');
+        const retry = page.waitForResponse('**/api/notebook/list?**');
         await page
           .getByRole('button', { name: 'Làm mới', exact: true })
           .click();
@@ -362,7 +390,7 @@ test(
         const topicsBefore = count(
           '/api/library/topic-summaries?collection=ielts',
         );
-        const notebookRefresh = page.waitForResponse('**/api/notebook');
+        const notebookRefresh = page.waitForResponse('**/api/notebook/list?**');
         // The controlled checkbox reflects server confirmation after the reload.
         await page.locator('.cloud-row-actions input[type=checkbox]').click();
         await notebookRefresh;
@@ -373,16 +401,10 @@ test(
             )?.checked === false,
         );
         await nav('Ôn tập');
-        await page.getByRole('heading', { name: 'Bắt đầu ôn tập' }).waitFor();
+        await page
+          .getByRole('heading', { name: 'Bạn đã ôn xong các từ đến hạn!' })
+          .waitFor();
         assert.equal(count('/api/progress/summary'), summaryBefore + 1);
-        assert.equal(
-          await page
-            .locator('.dashboard-stats article')
-            .filter({ hasText: 'Từ đến hạn' })
-            .locator('strong')
-            .textContent(),
-          '0',
-        );
         await nav('Học từ mới');
         await page.getByRole('button', { name: /ielts topic/ }).waitFor();
         assert.equal(
@@ -396,8 +418,19 @@ test(
       'logout and login do not reuse the previous account cache',
       async () => {
         const before = count('/api/settings');
+        const accountTrigger = page.getByRole('button', {
+          name: 'Menu tài khoản của Alice',
+        });
+        await accountTrigger.scrollIntoViewIfNeeded();
+        await page.evaluate(
+          () =>
+            new Promise<void>((ok) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => ok())),
+            ),
+        );
+        await accountTrigger.click();
         await page
-          .getByRole('button', { name: 'Đăng xuất', exact: true })
+          .getByRole('menuitem', { name: 'Đăng xuất', exact: true })
           .click();
         await page
           .getByLabel('Email', { exact: true })
@@ -409,8 +442,14 @@ test(
         await page
           .getByRole('button', { name: 'Đăng nhập', exact: true })
           .click();
+        await page
+          .getByRole('button', { name: 'Menu tài khoản của Bob' })
+          .waitFor();
+        await nav('Ôn tập');
         await page.getByRole('heading', { name: 'Chào Bob!' }).waitFor();
-        await page.getByRole('heading', { name: 'Bắt đầu ôn tập' }).waitFor();
+        await page
+          .getByRole('heading', { name: 'Bạn đã ôn xong các từ đến hạn!' })
+          .waitFor();
         assert.ok(count('/api/settings') > before);
         await nav('Sổ tay');
         await word().waitFor();

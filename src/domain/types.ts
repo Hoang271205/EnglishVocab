@@ -51,3 +51,7 @@ export class ServiceError extends Error {
 }
 
 export type SessionView = Omit<Session, "items"> & {items: {attemptId:string}[]};
+
+// Library list and preview contracts deliberately exclude study content.
+export type TopicSummary = Omit<Topic, 'entryIds'> & { total: number; learned: number; processed: number };
+export type TopicEntryPreview = Pick<Entry, 'id' | 'headword' | 'partOfSpeech' | 'meaningVi'>;

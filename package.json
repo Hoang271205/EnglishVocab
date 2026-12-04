@@ -56,7 +56,9 @@
     "db:prepare": "tsx server/src/scripts/prepare-database.ts",
     "db:backup": "node scripts/backup-mongodb.mjs",
     "db:migrate:topics": "tsx server/src/scripts/migrate-topic-learning.ts",
-    "db:migrate:saved": "tsx server/src/scripts/migrate-saved-sources.ts"
+    "db:migrate:saved": "tsx server/src/scripts/migrate-saved-sources.ts",
+    "test:library-integration": "node --import tsx --test tests/integration/topic-library.test.ts",
+    "test:frontend-delivery": "NODE_ENV=production npm run build:frontend && node --import tsx --test tests/integration/frontend-assets.test.ts tests/browser/navigation.test.ts tests/browser/motion.test.ts"
   },
   "dependencies": {
     "@vercel/functions": "^3.10.3",

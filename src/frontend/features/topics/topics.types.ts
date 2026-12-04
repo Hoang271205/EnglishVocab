@@ -1,12 +1,8 @@
-import type { Progress, Topic, SharedCollectionId } from '../../../domain/types';
+import type { Progress, SharedCollectionId } from '../../../domain/types';
 
 export type VocabularyCollection = SharedCollectionId;
 
-export interface TopicSummary extends Topic {
-  total: number;
-  learned: number;
-  processed: number;
-}
+export type { TopicSummary } from '../../../domain/types';
 
 export interface ProgressResponse {
   progress: Array<

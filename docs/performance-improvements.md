@@ -303,3 +303,83 @@ p95 127.3 ms, max 175.5 ms over 100 answers, transaction integration and mobile
 browser checks. The local notebook integration also passed on Node 22:
 100/1000/10000 entries, 13 cases per size. In that run first-page query time
 was 1298→731 ms. These local figures are kept separate from production results.
+
+## Release 08 / 10 / 11 — 2026-12-04
+
+Task 09 remains excluded. Task 08 returns a `TopicSummary` without `entryIds`;
+progress and topic positions are restricted to IDs in the selected collection,
+using the existing owner/entry and owner/topic indexes. Only the public catalogue
+is cached; counters are read per request. The frontend now requests a separate
+`/api/library/topics/:id/preview` DTO (id/headword/POS/meaning). The full-entry
+endpoint and entry details/study contracts remain available unchanged.
+
+A real isolated Mongo replica-set test verifies ready-only ordering, missing and
+draft entries, account isolation, position/learned updates, and private no-store
+summaries. Adding 10,000 unrelated progress rows and 1,000 unrelated positions
+leaves the result unchanged. Covered progress query: 0 documents examined and
+3 keys examined; positions: 1 document examined. In this deliberately small
+fixture summary JSON decreases 173→130 bytes and preview JSON 1786→241 bytes.
+These are fixture payload sizes, not a production percentile claim.
+
+Task 10 keeps the existing Zod schemas and server/extension builds. A browser-only
+esbuild plugin reduces Zod's locale namespace to English; this avoids the
+namespace export retaining unused translations. The compiled-browser validation
+parity test compares parsed output and complete validation issues with the
+original schema for valid, malformed, unknown-field and refinement cases.
+The final metafile includes only the English locale. No dependency upgrade or
+Mini API migration is needed for this change.
+
+Production-build comparison: total JS 875866→614734 bytes; sum of independently
+gzipped JS files 236889→197798 bytes. The shared validator chunk decreases
+453825→192676 bytes. Local V8 parse-only median over all JS outputs (15 passes)
+is 17.23→10.59 ms. This is Node/V8 module construction, not browser execution or
+initial-page transfer. Browser profile: guest, auth mocked, 390×844, 4× CPU,
+80 ms added latency, 5/1 Mbps, five cold runs per build. Welcome LCP medians
+1608→1592 ms are effectively unchanged; optional Zod tools are lazy-loaded.
+Raw evidence: `docs/performance/frontend-delivery-2026-12-04.json`.
+
+Task 11 hashes both entry JS and its CSS bundle under `/assets`, uses esbuild's
+metafile to generate matching HTML and an asset manifest, and keeps HTML and
+manifest revalidated. Only hashed assets/chunks receive year-long immutable
+cache headers. Tests verify same-source rebuild stability, changed CSS producing
+a new URL referenced in both HTML documents, and referenced asset existence.
+
+CSS coverage on the guest mobile view is about 19.0%; CSS stays 136428 bytes
+(27608 gzip). Route splitting is deferred: base selectors and cross-route
+overrides in design-match/ui-refresh make moving individual files alter the
+cascade without further selector isolation. CSS remains render-blocking in its
+original order, protecting existing layout, forest backdrop and mascot. Five
+runs per version have identical CLS (1.3981, including the existing auth-to-public
+shell transition); this change does not fix that existing shift. All runs have
+styles ready and no horizontal mobile overflow. Do not claim a CSS byte or LCP
+improvement for this release.
+
+Validation commands: `npm run check`, `npm run typecheck:server`,
+`npm run test:library-integration`, `npm run test:frontend-delivery`.
+Navigation fixtures now follow the current paginated notebook API, account menu,
+no-due dashboard and retained workspace tab. Browser tests cover desktop/mobile,
+reduced motion, server-confirmed review, preview reuse and account cache changes.
+
+Final local release checks passed on Node 22.23.5: 93 unit tests, FE/BE typecheck,
+lint, 10 frontend delivery/navigation/motion checks and the real Mongo topic
+integration check. Browser fixtures wait for responsive reflow and follow the
+current no-stale-rows notebook behavior; no product auth/landing logic changed.
+Production smoke can be invoked explicitly with
+`LIBRARY_SMOKE_ALLOW_WRITES=1 node --import tsx scripts/smoke-library-production.mjs`;
+it creates and removes only its own generated fixture account/progress/session.
+
+Production verification completed: deployment
+`dpl_4fYcBR5EZTVR5ps8JAPa8ZWR9jQY` is READY from commit `3749c60`;
+`englishvocab-ten.vercel.app` maps to it. Health returns HTTP 200 and sin1.
+HTML remains `public, max-age=0, must-revalidate`; both hashed entry assets return
+HTTP 200 with `public, max-age=31536000, immutable`. Prior production fixed-name
+entry assets were revalidated, so no fixed URL received immutable caching.
+
+All three library collection checks passed on production with a generated
+account: 200 IELTS topics, 200 Daily topics and 100 Idioms topics. Selected-topic
+preview/full JSON sizes: IELTS 1270/14224 bytes, Daily 1142/13111, Idioms 752/16964;
+ready-entry order and compact fields match the full-entry endpoint. Newly written
+fixture progress immediately changes learned/processed from 0 to 1. The fixture
+account, progress and auth session were removed. Evidence:
+`docs/performance/library-delivery-production-2026-12-04.json`.
+Guest mobile screenshots before/after have identical SHA-256 hashes.
