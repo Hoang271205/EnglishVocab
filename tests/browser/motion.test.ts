@@ -60,6 +60,12 @@ test(
       revision = 0;
     let heldSave: (() => void) | undefined;
     let saveWrites = 0;
+    let answerWrites = 0;
+    let releaseAnswer: (() => void) | undefined;
+    let answerSeen!: () => void;
+    const firstAnswerSeen = new Promise<void>((ok) => {
+      answerSeen = ok;
+    });
     const user = () => ({
       id: 'motion-user',
       name: 'Learner',
@@ -138,6 +144,12 @@ test(
       else if (path === '/api/study/review/motion-session')
         body = { session: session() };
       else if (path.endsWith('/answer')) {
+        answerWrites++;
+        if (answerWrites === 1)
+          await new Promise<void>((ok) => {
+            releaseAnswer = ok;
+            answerSeen();
+          });
         phase = 'feedback';
         body = {
           kind: 'committed',
@@ -278,6 +290,13 @@ test(
         name: 'Giải thích Level',
         exact: true,
       });
+      await info.scrollIntoViewIfNeeded();
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
       await info.focus();
       await page.keyboard.press('Enter');
       const panel = page.getByRole('region', { name: 'Về Level', exact: true });
@@ -434,7 +453,69 @@ test(
     for (let warm = 0; warm < 2; warm++) {
       const inputs = page.locator('.cloze-cell input');
       for (let i = 0; i < 5; i++) await inputs.nth(i).fill('hobby'[i]!);
+      if (warm === 0) {
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await page.evaluate(() => {
+          document.querySelector('form.study-card')!.addEventListener(
+            'submit',
+            () => {
+              const started = performance.now();
+              requestAnimationFrame(() => {
+                (
+                  window as typeof window & {
+                    pendingAck?: { ms: number; disabled: boolean };
+                  }
+                ).pendingAck = {
+                  ms: performance.now() - started,
+                  disabled: Boolean(
+                    document.querySelector<HTMLButtonElement>(
+                      'form.study-card button[type="submit"]',
+                    )?.disabled,
+                  ),
+                };
+              });
+            },
+            { once: true },
+          );
+        });
+      }
       await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+      if (warm === 0) {
+        await firstAnswerSeen;
+        await page.waitForFunction(() =>
+          Boolean(
+            (window as typeof window & { pendingAck?: unknown }).pendingAck,
+          ),
+        );
+        const ack = await page.evaluate(
+          () =>
+            (
+              window as typeof window & {
+                pendingAck: { ms: number; disabled: boolean };
+              }
+            ).pendingAck,
+        );
+        assert.ok(
+          ack.disabled && ack.ms <= 100,
+          `Pending acknowledgement ${ack.ms} ms`,
+        );
+        assert.equal(
+          await page
+            .getByRole('button', { name: 'Đang xử lý…', exact: true })
+            .isEnabled(),
+          false,
+        );
+        assert.equal(
+          await page.getByText('Đúng rồi!', { exact: true }).count(),
+          0,
+        );
+        await page
+          .locator('form.study-card')
+          .evaluate((form) => (form as HTMLFormElement).requestSubmit());
+        assert.equal(answerWrites, 1);
+        assert.ok(releaseAnswer);
+        releaseAnswer();
+      }
       await page.getByText('Đúng rồi!', { exact: true }).waitFor();
       await page.waitForFunction(
         (count) =>

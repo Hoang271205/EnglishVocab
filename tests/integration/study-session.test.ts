@@ -428,6 +428,15 @@ test(
       reviewEnabled: false,
       updatedAt: now,
     });
+    const originalAggregate = userProgress.aggregate.bind(userProgress);
+    let statePipeline: object[] = [];
+    const stateSpy = t.mock.method(userProgress, 'aggregate', ((
+      pipeline: object[],
+      options: object,
+    ) => {
+      statePipeline = pipeline;
+      return originalAggregate(pipeline, options);
+    }) as typeof userProgress.aggregate);
     await assert.rejects(
       submitReviewAnswer(
         'rollback-user',
@@ -438,6 +447,20 @@ test(
         false,
       ),
       /tắt ôn/,
+    );
+    stateSpy.mock.restore();
+    const explain =
+      await originalAggregate(statePipeline).explain('executionStats');
+    const lookup = explain.stages?.find(
+      (stage: Record<string, unknown>) => stage.$lookup,
+    );
+    assert.ok(lookup?.indexesUsed?.length > 0);
+    assert.equal(lookup.collectionScans, 0);
+    t.diagnostic(
+      JSON.stringify({
+        progressStateReadIndexes: lookup.indexesUsed,
+        preferenceCollectionScans: lookup.collectionScans,
+      }),
     );
   },
 );

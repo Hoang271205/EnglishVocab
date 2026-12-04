@@ -106,6 +106,24 @@ function fixture(t: TestContext, count = 10) {
   t.mock.method(userProgress, 'findOne', async () => structuredClone(progress));
   t.mock.method(
     userProgress,
+    'aggregate',
+    (pipeline: { $match?: { userId: string; entryId: string } }[]) => {
+      assert.deepEqual(pipeline[0]?.$match, {
+        userId: 'owner',
+        entryId: 'word-0',
+      });
+      return {
+        toArray: async () => [
+          {
+            ...structuredClone(progress),
+            disabledPreference: disabled ? [{ _id: 'disabled' }] : [],
+          },
+        ],
+      };
+    },
+  );
+  t.mock.method(
+    userProgress,
     'updateOne',
     async (_filter: unknown, update: { $set: typeof progress }) => {
       progress = structuredClone(update.$set);

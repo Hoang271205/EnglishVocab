@@ -18,6 +18,8 @@
     "lint": "eslint src extension tests scripts --max-warnings=0",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:review-performance": "NODE_ENV=production npm run build:frontend && node --import tsx --test tests/performance/review-latency.test.ts",
+    "test:notebook-integration": "node --import tsx --test tests/integration/notebook-performance.test.ts",
+    "test:review-regression": "npm run test:study-integration && npm run test:review-performance && node --import tsx --test tests/browser/motion.test.ts",
     "test:study-integration": "node --import tsx --test tests/integration/study-session.test.ts",
     "test:navigation": "npm run build:frontend && node --import tsx --test tests/browser/navigation.test.ts",
     "check": "npm run typecheck && npm run lint && npm test",

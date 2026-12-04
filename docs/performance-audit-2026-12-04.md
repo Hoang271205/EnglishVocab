@@ -291,3 +291,37 @@ region phục vụ cuối cùng hay chạy lại 100 lượt sau đổi region. 
 production ≤1 giây chưa đạt/chưa chứng minh; task 05 chưa làm, task 09 bị loại.
 Các ghi chú trước đó là lịch sử theo từng bước; checkpoint này là trạng thái
 để tiếp tục sau khi user yêu cầu resume.
+
+## User resumed tasks 02 → 05 → 06 → 07
+
+02: sin1 verified on production; same 100-entry dataset/profile p95 255.6 ms,
+100/100 under 1 second. Raw production report is committed alongside the iad1
+baseline (p95 3709.3 ms).
+
+05: progress/preference reads combined; 7→6 operations plus commit. Real Mongo
+integration confirms compound-index lookup/no collection scan, replay,
+concurrent duplicates and rollback.
+
+06: p50/p95 local regression budgets and real browser test for pending response,
+≤100 ms pending acknowledgement and duplicate-submit prevention; runnable
+command added, not an enforced GitHub required check.
+
+07: removed repeat personal-entry fetch, delayed preference joins until relevant
+filters/pages, preserved exact count/search contracts. Differential tests cover
+100/1000/10000 entries and 13 query cases. Local first-page example 1223→761 ms;
+remaining shared metadata/count work still scales with account size.
+
+
+## Completed release 02 / 05 / 06 / 07
+
+Final deployment dpl_A2fid8HLAzvY8s7z6RkYWWRu782c READY in sin1.
+100/100 server-confirmed answers under one second; p50 174.5 ms, p95 267.9 ms,
+max 576 ms, same fixture hash and mobile/CPU/network profile. Notebook smoke
+verified pagination and due totals before/after review. Synthetic fixtures
+removed. Task 05 reduced 7→6 operations plus commit; task 06 regression command
+passed on Node 22; task 07 differential tests passed at 100/1000/10000 rows.
+Task 09 remains excluded. Raw final evidence:
+`docs/performance/review-latency-production-phase567-2026-12-04.json`.
+See current-release section of performance-improvements.md for limitations and
+historical checkpoints. No claim of physical-device/global traffic capacity or
+forced cold-start performance is made.

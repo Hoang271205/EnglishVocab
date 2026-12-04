@@ -430,36 +430,43 @@ export async function submitReviewAnswer(
             );
           }
 
-          const disabled = await timeStage('review_preference_read', () =>
-            reviewPreferences.findOne(
-              {
-                userId,
-                entryId: item.entry.id,
-                reviewEnabled: false,
-              },
-              { session: mongoSession },
-            ),
+          // Both reads share one indexed aggregation and the same transaction snapshot.
+          const state = await timeStage(
+            'review_progress_state_read',
+            async () => {
+              const [row] = await userProgress
+                .aggregate<Progress & { disabledPreference: unknown[] }>(
+                  [
+                    { $match: { userId, entryId: item.entry.id } },
+                    {
+                      $lookup: {
+                        from: reviewPreferences.collectionName,
+                        localField: 'entryId',
+                        foreignField: 'entryId',
+                        pipeline: [
+                          { $match: { userId, reviewEnabled: false } },
+                          { $project: { _id: 1 } },
+                        ],
+                        as: 'disabledPreference',
+                      },
+                    },
+                    { $project: { _id: 0, userId: 0 } },
+                  ],
+                  { session: mongoSession },
+                )
+                .toArray();
+              if (!row) return { before: null, disabled: false };
+              const { disabledPreference, ...before } = row;
+              return { before, disabled: disabledPreference.length > 0 };
+            },
           );
-
-          if (disabled) {
+          if (state.disabled) {
             throw new ServiceError(
               'conflict',
               'Từ này đã tắt ôn tập. Bấm Tiếp tục để bỏ qua.',
             );
           }
-
-          const before = await timeStage('review_progress_read', () =>
-            userProgress.findOne<Progress>(
-              {
-                userId,
-                entryId: item.entry.id,
-              },
-              {
-                session: mongoSession,
-                projection: { _id: 0, userId: 0 },
-              },
-            ),
-          );
+          const before = state.before;
 
           const now = Date.now();
 

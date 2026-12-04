@@ -258,6 +258,10 @@ test(
     );
     t.diagnostic(JSON.stringify({ ...report, samples: undefined }));
     assert.ok(
+      report.p50Ms <= 500,
+      `Local profile p50 ${report.p50Ms}ms exceeds budget`,
+    );
+    assert.ok(
       report.p95Ms <= 1000,
       `Local profile p95 ${report.p95Ms}ms exceeds budget`,
     );

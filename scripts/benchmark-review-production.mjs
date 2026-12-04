@@ -115,6 +115,19 @@ try {
       userId: owner,
     })),
   );
+  if (process.env.REVIEW_BENCH_VERIFY_NOTEBOOK === '1') {
+    const page = await context.request.get(
+      origin + '/api/notebook/list?scope=learned&page=1',
+    );
+    assert.equal(page.status(), 200);
+    const notebook = await page.json();
+    assert.equal(notebook.total, 100);
+    assert.equal(notebook.rows.length, 50);
+    const due = await context.request.get(
+      origin + '/api/notebook/list?scope=learned&dueOnly=true',
+    );
+    assert.equal((await due.json()).total, 100);
+  }
   const created = await context.request.post(origin + '/api/study/review', {
     data: { limit: 100 },
     headers: { Origin: origin },
@@ -231,6 +244,13 @@ try {
       .countDocuments({ userId: owner, sessionId: session.id }),
     100,
   );
+  if (process.env.REVIEW_BENCH_VERIFY_NOTEBOOK === '1') {
+    const due = await context.request.get(
+      origin + '/api/notebook/list?scope=learned&dueOnly=true',
+    );
+    assert.equal(due.status(), 200);
+    assert.equal((await due.json()).total, 0);
+  }
   const report = {
     recordedAt: new Date().toISOString(),
     origin,
