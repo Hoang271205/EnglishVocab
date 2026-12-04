@@ -1,5 +1,5 @@
 import { apiRequest } from '../../api/client';
-import type { Entry, Topic } from '../../../domain/types';
+import type { TopicEntryPreview, Topic } from '../../../domain/types';
 import type {
   TopicSummary,
   ProgressResponse,
@@ -35,8 +35,8 @@ export const topicsApi = {
 
   async entries(topicId: string, signal: AbortSignal) {
     const result = await apiRequest<{
-      entries: Entry[];
-    }>(`/api/library/topics/${encodeURIComponent(topicId)}/entries`, {
+      entries: TopicEntryPreview[];
+    }>(`/api/library/topics/${encodeURIComponent(topicId)}/preview`, {
       signal,
     });
 
