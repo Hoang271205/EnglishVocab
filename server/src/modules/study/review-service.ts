@@ -1,3 +1,10 @@
+import {
+  sessionItem,
+  sessionTotal,
+  sessionProjection,
+} from './session-window.js';
+import type { SessionWindow } from './session-window.js';
+import { timeStage } from '../../observability/timing.js';
 import type { ClientSession } from 'mongodb';
 import { randomUUID } from 'node:crypto';
 import type { ReviewBatchSize } from '../../../../src/shared/studyOptions.js';
@@ -19,10 +26,11 @@ import type { ReviewSession } from './collections.js';
 type ReviewAction = 'next' | 'pause' | 'resume' | 'draft' | 'finish';
 
 async function reviewView(
-  session: ReviewSession,
+  session: SessionWindow<ReviewSession>,
   mongoSession?: ClientSession,
 ) {
-  const item = session.items[session.index];
+  const item = sessionItem(session);
+  const total = sessionTotal(session);
   // Count committed receipts so retries, reloads and ungraded skips stay accurate.
   const totals =
     session.phase === 'complete'
@@ -68,12 +76,12 @@ async function reviewView(
     version: session.version,
     phase: session.phase,
     index: session.index,
-    total: session.items.length,
+    total,
     endedEarly: session.endedEarly ?? false,
     reviewedCount: totals?.answered ?? session.reviewedCount ?? null,
     correctCount: totals?.correct ?? null,
     incorrectCount: totals ? totals.answered - totals.correct : null,
-    ungradedCount: totals ? session.items.length - totals.answered : null,
+    ungradedCount: totals ? total - totals.answered : null,
     remainingCount: session.remainingCount ?? null,
     paused: session.paused,
     draftAnswer: session.draftAnswer,
@@ -106,11 +114,10 @@ async function reviewView(
 }
 
 async function requireReviewSession(userId: string, sessionId: string) {
-  const session = await studySessions.findOne({
-    _id: sessionId,
-    userId,
-    mode: 'review',
-  });
+  const session = await studySessions.findOne<SessionWindow<ReviewSession>>(
+    { _id: sessionId, userId, mode: 'review' },
+    { projection: sessionProjection('review') },
+  );
 
   if (!session || session.mode !== 'review') {
     throw new ServiceError('not-found', 'Không tìm thấy phiên ôn tập.');
@@ -125,11 +132,10 @@ export async function getReviewSession(userId: string, sessionId: string) {
 }
 
 export async function getActiveReviewSession(userId: string) {
-  const session = await studySessions.findOne({
-    userId,
-    active: true,
-    mode: 'review',
-  });
+  const session = await studySessions.findOne<SessionWindow<ReviewSession>>(
+    { userId, active: true, mode: 'review' },
+    { projection: sessionProjection('review') },
+  );
 
   return session?.mode === 'review' ? reviewView(session) : null;
 }
@@ -143,7 +149,7 @@ export async function createReviewSession(
     mongoSession.withTransaction(async () => {
       const active = await studySessions.findOne(
         { userId, active: true },
-        { session: mongoSession },
+        { session: mongoSession, projection: { _id: 1 } },
       );
 
       if (active) {
@@ -299,7 +305,7 @@ export async function changeReviewSession(
     // Nếu người dùng vừa bỏ tick từ đang được hỏi,
     // cho phép bỏ qua mà không chấm hoặc đổi lịch ôn.
     if (session.phase === 'question') {
-      const item = session.items[session.index];
+      const item = sessionItem(session);
 
       const disabled = item
         ? await reviewPreferences.findOne({
@@ -319,7 +325,7 @@ export async function changeReviewSession(
     session.index += 1;
     session.draftAnswer = '';
     session.feedback = null;
-    session.active = session.index < session.items.length;
+    session.active = session.index < sessionTotal(session);
     session.phase = session.active ? 'question' : 'complete';
   } else {
     throw new ServiceError('conflict', 'Thao tác không phù hợp.');
@@ -327,7 +333,7 @@ export async function changeReviewSession(
 
   session.version += 1;
 
-  const result = await studySessions.replaceOne(
+  const result = await studySessions.updateOne(
     {
       _id: sessionId,
       userId,
@@ -335,7 +341,17 @@ export async function changeReviewSession(
       active: true,
       version,
     },
-    session,
+    {
+      $set: {
+        paused: session.paused,
+        draftAnswer: session.draftAnswer,
+        index: session.index,
+        active: session.active,
+        phase: session.phase,
+        feedback: session.feedback,
+        version: session.version,
+      },
+    },
   );
 
   if (result.matchedCount !== 1) {
@@ -356,162 +372,198 @@ export async function submitReviewAnswer(
   answer: string,
   forgotten: boolean,
 ) {
-  return client.withSession(async (mongoSession) =>
-    mongoSession.withTransaction(async () => {
-      const session = await studySessions.findOne(
-        {
-          _id: sessionId,
-          userId,
-          mode: 'review',
-        },
-        { session: mongoSession },
-      );
+  return timeStage('review_transaction', () =>
+    client.withSession(async (mongoSession) =>
+      mongoSession.withTransaction(() =>
+        timeStage('review_attempt', async () => {
+          const session = await timeStage('review_session_read', () =>
+            studySessions.findOne<SessionWindow<ReviewSession>>(
+              {
+                _id: sessionId,
+                userId,
+                mode: 'review',
+              },
+              {
+                session: mongoSession,
+                projection: sessionProjection('review'),
+              },
+            ),
+          );
 
-      if (!session || session.mode !== 'review') {
-        throw new ServiceError('not-found', 'Không tìm thấy phiên ôn tập.');
-      }
+          if (!session || session.mode !== 'review') {
+            throw new ServiceError('not-found', 'Không tìm thấy phiên ôn tập.');
+          }
 
-      const receipt = await studyReceipts.findOne(
-        {
-          _id: attemptId,
-          userId,
-          sessionId,
-        },
-        { session: mongoSession },
-      );
+          const receipt = await timeStage('review_receipt_read', () =>
+            studyReceipts.findOne(
+              {
+                _id: attemptId,
+                userId,
+                sessionId,
+              },
+              { session: mongoSession },
+            ),
+          );
 
-      if (receipt) {
-        return {
-          kind: 'committed' as const,
-          progress: receipt.progress,
-          event: receipt.event,
-          session: await reviewView(session, mongoSession),
-        };
-      }
+          if (receipt) {
+            return {
+              kind: 'committed' as const,
+              progress: receipt.progress,
+              event: receipt.event,
+              session: await reviewView(session, mongoSession),
+            };
+          }
 
-      const item = session.items[session.index];
+          const item = sessionItem(session);
 
-      if (
-        !item ||
-        !session.active ||
-        session.paused ||
-        session.phase !== 'question' ||
-        session.version !== version ||
-        item.attemptId !== attemptId
-      ) {
-        throw new ServiceError(
-          'conflict',
-          'Lượt trả lời đã cũ. Hãy tải lại phiên.',
-        );
-      }
+          if (
+            !item ||
+            !session.active ||
+            session.paused ||
+            session.phase !== 'question' ||
+            session.version !== version ||
+            item.attemptId !== attemptId
+          ) {
+            throw new ServiceError(
+              'conflict',
+              'Lượt trả lời đã cũ. Hãy tải lại phiên.',
+            );
+          }
 
-      const disabled = await reviewPreferences.findOne(
-        {
-          userId,
-          entryId: item.entry.id,
-          reviewEnabled: false,
-        },
-        { session: mongoSession },
-      );
+          const disabled = await timeStage('review_preference_read', () =>
+            reviewPreferences.findOne(
+              {
+                userId,
+                entryId: item.entry.id,
+                reviewEnabled: false,
+              },
+              { session: mongoSession },
+            ),
+          );
 
-      if (disabled) {
-        throw new ServiceError(
-          'conflict',
-          'Từ này đã tắt ôn tập. Bấm Tiếp tục để bỏ qua.',
-        );
-      }
+          if (disabled) {
+            throw new ServiceError(
+              'conflict',
+              'Từ này đã tắt ôn tập. Bấm Tiếp tục để bỏ qua.',
+            );
+          }
 
-      const before = await userProgress.findOne<Progress>(
-        {
-          userId,
-          entryId: item.entry.id,
-        },
-        {
-          session: mongoSession,
-          projection: { _id: 0, userId: 0 },
-        },
-      );
+          const before = await timeStage('review_progress_read', () =>
+            userProgress.findOne<Progress>(
+              {
+                userId,
+                entryId: item.entry.id,
+              },
+              {
+                session: mongoSession,
+                projection: { _id: 0, userId: 0 },
+              },
+            ),
+          );
 
-      const now = Date.now();
+          const now = Date.now();
 
-      if (
-        !before ||
-        before.version !== item.expectedVersion ||
-        before.nextReviewAt > now
-      ) {
-        throw new ServiceError(
-          'conflict',
-          'Tiến độ từ đã thay đổi hoặc chưa đến hạn.',
-        );
-      }
+          if (
+            !before ||
+            before.version !== item.expectedVersion ||
+            before.nextReviewAt > now
+          ) {
+            throw new ServiceError(
+              'conflict',
+              'Tiến độ từ đã thay đổi hoặc chưa đến hạn.',
+            );
+          }
 
-      if (!forgotten) {
-        validateClozeAnswer(answer, item.cells, true);
-      }
+          if (!forgotten) {
+            validateClozeAnswer(answer, item.cells, true);
+          }
 
-      const correct = forgotten
-        ? false
-        : gradeAnswer(answer, item.example.acceptedAnswers);
+          const correct = forgotten
+            ? false
+            : gradeAnswer(answer, item.example.acceptedAnswers);
 
-      const progress = reviewProgress(before, correct, now);
+          const progress = reviewProgress(before, correct, now);
 
-      const event: ReviewEvent = {
-        id: attemptId,
-        sessionId,
-        entryId: item.entry.id,
-        mode: 'review',
-        correct,
-        reviewedAt: now,
-        beforeLevel: before.level,
-        afterLevel: progress.level,
-        nextReviewAt: progress.nextReviewAt,
-        entryRevision: item.entry.revision,
-        policy: POLICY,
-      };
+          const event: ReviewEvent = {
+            id: attemptId,
+            sessionId,
+            entryId: item.entry.id,
+            mode: 'review',
+            correct,
+            reviewedAt: now,
+            beforeLevel: before.level,
+            afterLevel: progress.level,
+            nextReviewAt: progress.nextReviewAt,
+            entryRevision: item.entry.revision,
+            policy: POLICY,
+          };
 
-      const updated = await userProgress.updateOne(
-        {
-          userId,
-          entryId: item.entry.id,
-          version: before.version,
-        },
-        { $set: progress },
-        { session: mongoSession },
-      );
+          const updated = await timeStage('review_progress_write', () =>
+            userProgress.updateOne(
+              {
+                userId,
+                entryId: item.entry.id,
+                version: before.version,
+              },
+              { $set: progress },
+              { session: mongoSession },
+            ),
+          );
 
-      if (updated.matchedCount !== 1) {
-        throw new ServiceError(
-          'conflict',
-          'Tiến độ vừa thay đổi. Hãy tải lại.',
-        );
-      }
+          if (updated.matchedCount !== 1) {
+            throw new ServiceError(
+              'conflict',
+              'Tiến độ vừa thay đổi. Hãy tải lại.',
+            );
+          }
 
-      await studyReceipts.insertOne(
-        {
-          _id: attemptId,
-          userId,
-          sessionId,
-          progress,
-          event,
-        },
-        { session: mongoSession },
-      );
+          await timeStage('review_receipt_write', () =>
+            studyReceipts.insertOne(
+              {
+                _id: attemptId,
+                userId,
+                sessionId,
+                progress,
+                event,
+              },
+              { session: mongoSession },
+            ),
+          );
 
-      session.phase = 'feedback';
-      session.version += 1;
-      session.draftAnswer = '';
-      session.feedback = { progress, event };
+          session.phase = 'feedback';
+          session.version += 1;
+          session.draftAnswer = '';
+          session.feedback = { progress, event };
 
-      await studySessions.replaceOne({ _id: sessionId, userId }, session, {
-        session: mongoSession,
-      });
+          const saved = await timeStage('review_session_write', () =>
+            studySessions.updateOne(
+              { _id: sessionId, userId, mode: 'review', active: true, version },
+              {
+                $set: {
+                  phase: session.phase,
+                  version: session.version,
+                  draftAnswer: session.draftAnswer,
+                  feedback: session.feedback,
+                },
+              },
+              { session: mongoSession },
+            ),
+          );
+          if (saved.matchedCount !== 1) {
+            throw new ServiceError(
+              'conflict',
+              'Phiên vừa thay đổi ở tab khác. Hãy tải lại.',
+            );
+          }
 
-      return {
-        kind: 'committed' as const,
-        progress,
-        event,
-        session: await reviewView(session, mongoSession),
-      };
-    }),
+          return {
+            kind: 'committed' as const,
+            progress,
+            event,
+            session: await reviewView(session, mongoSession),
+          };
+        }),
+      ),
+    ),
   );
 }
