@@ -1,6 +1,27 @@
 # Frontend and API load improvements
 
-## Current release — tasks 02, 05, 06, 07 completed
+## Current release — tasks 12–16 completed
+
+READY production deployment `dpl_J8GqjPx9ydn7ZdsKDLZXHGB97R7V`, application commit
+`088b2097bf2498921d5be178ddcc44d69fe924c3`, serves EnglishVocab in sin1.
+All 68 existing progress rows were migrated; no unmigrated rows remain. Digests
+of authoritative progress fields match before/after migration. Production startup
+uses one bootstrap (no settings/learn-active/review-active initializer requests).
+Queue filtering, server-confirmed grading, metadata retention, owner-only account
+export and protocol-1 snapshots passed with a cleaned synthetic account.
+
+The final fixed-profile production run measured 100/100 answers under 1000 ms:
+p50 175.1 ms, p95 258.6 ms, max 358.8 ms. This is a single-user synthetic run,
+not a guarantee for all traffic; platform cold starts were not forced. The
+same dataset fingerprint and 390×844/4× CPU/80 ms/5Mbps-down/1Mbps-up profile
+were retained, including the first answer and ten idle-6s cases. Every receipt
+was verified outside its transaction; the benchmark fixture was cleaned.
+Evidence: `docs/performance/scaling-production-2026-12-04.json` and
+`docs/performance/review-latency-production-phase1216-2026-12-04.json`.
+Task 09 remains excluded; the previously deferred CSS route split is unchanged.
+
+
+## Prior release — tasks 02, 05, 06, 07 completed
 
 Production deployment `dpl_A2fid8HLAzvY8s7z6RkYWWRu782c` is READY at
 https://englishvocab-ten.vercel.app in sin1. The final 100-answer run on Node 22
@@ -386,7 +407,7 @@ Guest mobile screenshots before/after have identical SHA-256 hashes.
 
 ## Release 12–16 — implementation and local verification
 
-Production rollout is in progress; the following results are local unless labelled
+Production rollout completed; the following results are local unless labelled
 production. Task 09 remains excluded. This release preserves server grading,
 transactions, receipt idempotency and the installed extension's protocol 1.
 
@@ -506,3 +527,13 @@ integration suites pass on Node 22.23.5. The unchanged review timing profile ove
 100 local real-DB answers measured p50 109.7 ms, p95 114.6 ms, max 155.7 ms;
 100/100 under one second. This is a regression check, not production evidence.
 Raw timing: `docs/performance/review-latency-local-phase1216-2026-12-04.json`.
+
+
+Production snapshot smoke exported 4435 shared entries (6,138,028 snapshot bytes).
+First/subsequent API call totals were 1444/827 ms; they include transfer/client
+JSON parsing and do not prove cold-start or per-instance cache-hit performance.
+Same-owner snapshot versions increased while the legacy global counter did not
+change. The streamed account export returned exactly the fixture's 20 rows with
+internal queue metadata excluded. No paid example-provider request was made.
+The source release is deployed; subsequent evidence-only commits do not change
+application behavior. GitHub required CI/performance gates remain unconfigured.

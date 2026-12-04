@@ -1,0 +1,116 @@
+{
+  "deploymentId": "dpl_J8GqjPx9ydn7ZdsKDLZXHGB97R7V",
+  "sourceCommit": "088b2097bf2498921d5be178ddcc44d69fe924c3",
+  "ready": true,
+  "alias": "englishvocab-ten.vercel.app",
+  "functionRegion": "sin1",
+  "migration": {
+    "recordedAt": "2026-12-04T15:58:47.594Z",
+    "updated": 68,
+    "progressRows": 68,
+    "unmigratedRows": 0,
+    "authoritativeDigestBefore": "dc9d1438b74240bc5734cb36517897c3df13499aa4448ee72b86ae33d8cf7f4a",
+    "authoritativeDigestAfter": "dc9d1438b74240bc5734cb36517897c3df13499aa4448ee72b86ae33d8cf7f4a",
+    "observedAuthoritativeFieldsUnchanged": true,
+    "indexes": [
+      {
+        "name": "_id_",
+        "key": {
+          "_id": 1
+        }
+      },
+      {
+        "name": "userId_1_entryId_1",
+        "key": {
+          "userId": 1,
+          "entryId": 1
+        }
+      },
+      {
+        "name": "userId_1_nextReviewAt_1",
+        "key": {
+          "userId": 1,
+          "nextReviewAt": 1
+        }
+      },
+      {
+        "name": "userId_1_nextReviewAt_1_entryId_1",
+        "key": {
+          "userId": 1,
+          "nextReviewAt": 1,
+          "entryId": 1
+        }
+      },
+      {
+        "name": "progress_queue_schema",
+        "key": {
+          "userId": 1,
+          "queueSchema": 1
+        }
+      },
+      {
+        "name": "progress_enabled_due",
+        "key": {
+          "userId": 1,
+          "reviewEnabled": 1,
+          "nextReviewAt": 1,
+          "entryId": 1,
+          "queueReady": 1
+        }
+      },
+      {
+        "name": "progress_collection_due",
+        "key": {
+          "userId": 1,
+          "reviewEnabled": 1,
+          "collectionId": 1,
+          "nextReviewAt": 1,
+          "entryId": 1,
+          "queueReady": 1
+        }
+      },
+      {
+        "name": "progress_levels",
+        "key": {
+          "userId": 1,
+          "level": 1
+        }
+      }
+    ]
+  },
+  "smoke": {
+    "origin": "https://englishvocab-ten.vercel.app",
+    "recordedAt": "2026-12-04T15:57:48.423Z",
+    "deploymentId": "dpl_J8GqjPx9ydn7ZdsKDLZXHGB97R7V",
+    "fixtureCleaned": true,
+    "startupRequests": {
+      "/api/auth/me": 1,
+      "/api/workspace/bootstrap": 1,
+      "/api/progress/summary": 1
+    },
+    "review": {
+      "seeded": 20,
+      "dueAfterDisable": 19,
+      "ieltsSelected": 9,
+      "answerServerConfirmed": true,
+      "metadataPreserved": true
+    },
+    "snapshot": {
+      "sharedEntries": 4435,
+      "personalEntries": 0,
+      "totalEntries": 4435,
+      "bytes": 6138028,
+      "firstMs": 1443.8806669999994,
+      "secondMs": 826.9576250000009,
+      "versionMonotonic": true,
+      "globalCounterUnchanged": true
+    },
+    "accountExport": {
+      "rows": 20,
+      "format": "englishvocab-account-export",
+      "internalMetadataExcluded": true
+    },
+    "functionRegion": "sin1",
+    "externalProvider": "Not invoked; shared quotas/concurrency validated with mocked provider in integration tests."
+  }
+}
