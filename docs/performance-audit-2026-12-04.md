@@ -339,3 +339,7 @@ forced cold-start performance is made.
 - 09: still excluded by the user's explicit correction.
 - Measurements and limitations: `docs/performance-improvements.md`,
   `docs/performance/frontend-delivery-2026-12-04.json`.
+- Production READY `dpl_4fYcBR5EZTVR5ps8JAPa8ZWR9jQY` at EnglishVocab,
+  source `3749c60`, sin1 health confirmed. Three-collection API smoke and hashed
+  asset cache headers pass; synthetic fixture cleaned. Raw evidence:
+  `docs/performance/library-delivery-production-2026-12-04.json`.

@@ -367,3 +367,19 @@ current no-stale-rows notebook behavior; no product auth/landing logic changed.
 Production smoke can be invoked explicitly with
 `LIBRARY_SMOKE_ALLOW_WRITES=1 node --import tsx scripts/smoke-library-production.mjs`;
 it creates and removes only its own generated fixture account/progress/session.
+
+Production verification completed: deployment
+`dpl_4fYcBR5EZTVR5ps8JAPa8ZWR9jQY` is READY from commit `3749c60`;
+`englishvocab-ten.vercel.app` maps to it. Health returns HTTP 200 and sin1.
+HTML remains `public, max-age=0, must-revalidate`; both hashed entry assets return
+HTTP 200 with `public, max-age=31536000, immutable`. Prior production fixed-name
+entry assets were revalidated, so no fixed URL received immutable caching.
+
+All three library collection checks passed on production with a generated
+account: 200 IELTS topics, 200 Daily topics and 100 Idioms topics. Selected-topic
+preview/full JSON sizes: IELTS 1270/14224 bytes, Daily 1142/13111, Idioms 752/16964;
+ready-entry order and compact fields match the full-entry endpoint. Newly written
+fixture progress immediately changes learned/processed from 0 to 1. The fixture
+account, progress and auth session were removed. Evidence:
+`docs/performance/library-delivery-production-2026-12-04.json`.
+Guest mobile screenshots before/after have identical SHA-256 hashes.

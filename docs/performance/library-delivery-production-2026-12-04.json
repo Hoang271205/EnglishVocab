@@ -1,0 +1,70 @@
+{
+  "origin": "https://englishvocab-ten.vercel.app",
+  "recordedAt": "2026-12-04T15:15:34.125Z",
+  "deploymentId": "dpl_4fYcBR5EZTVR5ps8JAPa8ZWR9jQY",
+  "collections": [
+    {
+      "collection": "ielts",
+      "topicCount": 200,
+      "previewCount": 10,
+      "previewBytes": 1270,
+      "fullBytes": 14224,
+      "learnedAfterWrite": 1
+    },
+    {
+      "collection": "daily",
+      "topicCount": 200,
+      "previewCount": 10,
+      "previewBytes": 1142,
+      "fullBytes": 13111,
+      "learnedAfterWrite": 1
+    },
+    {
+      "collection": "idioms",
+      "topicCount": 100,
+      "previewCount": 5,
+      "previewBytes": 752,
+      "fullBytes": 16964,
+      "learnedAfterWrite": 1
+    }
+  ],
+  "fixtureCleaned": true,
+  "htmlCacheControl": "public, max-age=0, must-revalidate",
+  "assets": [
+    {
+      "path": "/assets/app-W3CJIU7Y.css",
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/assets/app-WU4VBS3W.js",
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable"
+    }
+  ],
+  "health": {
+    "status": 200,
+    "vercelId": "hkg1::sin1::scjsz-1796397378474-749b0cba59c2"
+  },
+  "previousProductionCache": {
+    "origin": "https://englishvocab-ten.vercel.app",
+    "checkedAt": "2026-12-04T15:08:22.883Z",
+    "html": {
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "assets": [
+      {
+        "path": "/app.css",
+        "status": 200,
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "/app.js",
+        "status": 200,
+        "cacheControl": "public, max-age=0, must-revalidate"
+      }
+    ]
+  },
+  "sourceCommit": "3749c60ec5ec53b2a8f45ed3d518598929e0f63a"
+}
