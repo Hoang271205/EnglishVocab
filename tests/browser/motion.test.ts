@@ -118,7 +118,26 @@ test(
           return;
         }
         body = { user: user() };
-      } else if (path === '/api/settings')
+      } else if (path === '/api/workspace/bootstrap')
+        body = {
+          learn: null,
+          review:
+            mode === 'review'
+              ? { id: 'motion-session', index, total: 30, phase }
+              : null,
+          settings: {
+            revision: 1,
+            updatedAt: null,
+            settings: {
+              voiceURI: null,
+              onlineLookupEnabled: false,
+              learnBatchSize: 10,
+              reviewBatchSize: 10,
+              dailyNewWordTarget: 10,
+            },
+          },
+        };
+      else if (path === '/api/settings')
         body = {
           revision: 1,
           settings: {

@@ -31,12 +31,34 @@ progressRouter.get('/', async (request, response) => {
 
   const [progress, preferences] = await Promise.all([
     userProgress
-      .find({ userId }, { projection: { _id: 0, userId: 0 } })
+      .find(
+        { userId },
+        {
+          projection: {
+            _id: 0,
+            userId: 0,
+            queueSchema: 0,
+            collectionId: 0,
+            queueReady: 0,
+          },
+        },
+      )
       .sort({ learnedAt: -1, entryId: 1 })
       .toArray(),
 
     reviewPreferences
-      .find({ userId }, { projection: { _id: 0, userId: 0 } })
+      .find(
+        { userId },
+        {
+          projection: {
+            _id: 0,
+            userId: 0,
+            queueSchema: 0,
+            collectionId: 0,
+            queueReady: 0,
+          },
+        },
+      )
       .toArray(),
   ]);
 
@@ -113,6 +135,18 @@ progressRouter.patch(
           },
         );
 
+        await userProgress.updateOne(
+          { userId, entryId: value.entryId },
+          {
+            $set: {
+              queueSchema: 1,
+              reviewEnabled: value.reviewEnabled,
+              collectionId: entries[0]!.collectionId,
+              queueReady: entries[0]!.examples.length > 0,
+            },
+          },
+          { session: mongoSession },
+        );
         return {
           entryId: value.entryId,
           reviewEnabled: value.reviewEnabled,

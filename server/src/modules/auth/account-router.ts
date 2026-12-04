@@ -1,7 +1,7 @@
 import { runInBackground } from '../../runtime/background.js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { sharedRateLimit } from '../../services/shared-rate-limit.js';
 import { MongoServerError } from 'mongodb';
 import { z } from 'zod';
 import { client } from '../../database/mongo.js';
@@ -26,12 +26,11 @@ const email = z.string().trim().toLowerCase().email().max(254);
 const password = z.string().min(12, 'Mật khẩu cần ít nhất 12 ký tự.').max(128);
 const digest = (value: string) =>
   createHash('sha256').update(value).digest('hex');
-const limiter = (limit: number) =>
-  rateLimit({
+const limiter = (namespace: string, limit: number) =>
+  sharedRateLimit({
+    namespace: `auth-${namespace}`,
     windowMs: 15 * 60 * 1000,
     limit,
-    standardHeaders: true,
-    legacyHeaders: false,
     message: {
       error: {
         code: 'TOO_MANY_ATTEMPTS',
@@ -40,7 +39,7 @@ const limiter = (limit: number) =>
     },
   });
 
-accountRouter.post('/register', limiter(5), async (request, response) => {
+accountRouter.post('/register', limiter('register', 5), async (request, response) => {
   const input = z
     .object({ name: z.string().trim().min(1).max(80), email, password })
     .strict()
@@ -74,7 +73,7 @@ accountRouter.post('/register', limiter(5), async (request, response) => {
 
 accountRouter.post(
   '/forgot-password',
-  limiter(5),
+  limiter('forgot-password', 5),
   async (request, response) => {
     const input = z.object({ email }).strict().parse(request.body);
     if (!mailConfigured()) {
@@ -136,7 +135,7 @@ accountRouter.post(
 class InvalidResetToken extends Error {}
 accountRouter.post(
   '/reset-password',
-  limiter(10),
+  limiter('reset-password', 10),
   async (request, response) => {
     const input = z
       .object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/), password })
@@ -187,7 +186,7 @@ accountRouter.patch('/profile', requireAuth, async (request, response) => {
 
 accountRouter.post(
   '/change-password',
-  limiter(5),
+  limiter('change-password', 5),
   requireAuth,
   async (request, response) => {
     const input = changePasswordSchema.parse(request.body);

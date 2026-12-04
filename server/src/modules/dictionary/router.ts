@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { sharedRateLimit } from '../../services/shared-rate-limit.js';
+import { sharedExample, ExampleBusyError } from './shared-examples.js';
 import { exampleSuggestionInput } from '../../../../src/dictionary/exampleSuggestion.js';
 import { env } from '../../config/env.js';
 import { requireAuth } from '../../middleware/require-auth.js';
@@ -11,14 +12,11 @@ import {
 import { generateExample } from './generate-example.js';
 
 export const dictionaryRouter = Router();
-const cached = new Map<string, string>();
-const pending = new Map<string, Promise<string | null>>();
-const limit = rateLimit({
+const limit = sharedRateLimit({
+  namespace: 'dictionary-example',
   windowMs: 60_000,
   limit: 30,
   keyGenerator: (_request, response) => response.locals.exampleUserId as string,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: {
     error: { message: 'Bạn đã tra quá nhiều ví dụ. Hãy thử lại sau.' },
   },
@@ -63,40 +61,16 @@ dictionaryRouter.post(
       response.json({ sentence: null });
       return;
     }
-    const key = JSON.stringify(input);
-    const found = cached.get(key);
-    if (found) {
-      response.json({ sentence: found });
-      return;
-    }
-
-    let work = pending.get(key);
-    if (!work) {
-      if (pending.size >= 16) {
-        response.status(503).json({
-          error: { message: 'Dịch vụ câu ví dụ đang bận. Hãy thử lại sau.' },
-        });
-        return;
-      }
-      work = generateExample(input, {
-        key: env.OPENAI_API_KEY,
-        model: env.EXAMPLE_AI_MODEL,
-      })
-        .then((sentence) => {
-          if (sentence) {
-            if (cached.size >= 500) cached.delete(cached.keys().next().value!);
-            cached.set(key, sentence);
-          }
-          return sentence;
-        })
-        .finally(() => pending.delete(key));
-      pending.set(key, work);
-    }
-
     try {
-      response.json({ sentence: await work });
-    } catch {
-      response.status(502).json({
+      const sentence = await sharedExample(input, env.EXAMPLE_AI_MODEL, () =>
+        generateExample(input, {
+          key: env.OPENAI_API_KEY,
+          model: env.EXAMPLE_AI_MODEL,
+        }),
+      );
+      response.json({ sentence });
+    } catch (error) {
+      response.status(error instanceof ExampleBusyError ? 503 : 502).json({
         error: { message: 'Chưa lấy được câu ví dụ. Hãy thử lại sau.' },
       });
     }

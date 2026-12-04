@@ -182,3 +182,37 @@ test('uncertain writes time out without retrying, and allow a server-state reloa
   assert.equal(requests.length, 1);
   assert.equal(requests[0]!.signal.aborted, true);
 });
+
+test('workspace bootstrap shares pending and completed reads, then refreshes after settings writes', async (t) => {
+  const requests = setup(t);
+  const { workspaceBootstrap } =
+    await import('../src/frontend/api/workspaceBootstrap');
+  const signal = new AbortController().signal;
+  const first = workspaceBootstrap(signal),
+    second = workspaceBootstrap(signal);
+  await Promise.resolve();
+  assert.equal(requests.length, 1);
+  requests[0]!.respond({
+    learn: null,
+    review: null,
+    settings: {
+      revision: 0,
+      settings: { learnBatchSize: 5, reviewBatchSize: 10 },
+    },
+  });
+  assert.deepEqual(await first, await second);
+  assert.deepEqual(await workspaceBootstrap(signal), await first);
+  assert.equal(requests.length, 1);
+  const write = apiRequest('/api/settings', { method: 'PATCH', body: {} });
+  requests[1]!.respond({});
+  await write;
+  const refreshed = workspaceBootstrap(signal);
+  await Promise.resolve();
+  assert.equal(requests.length, 3);
+  requests[2]!.respond({
+    learn: null,
+    review: null,
+    settings: { revision: 1, settings: { learnBatchSize: 10 } },
+  });
+  assert.equal((await refreshed).settings.revision, 1);
+});

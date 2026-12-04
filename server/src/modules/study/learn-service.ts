@@ -1,3 +1,4 @@
+import { queueFields } from '../progress/queue-state.js';
 import {
   sessionItem,
   sessionTotal,
@@ -387,7 +388,11 @@ export async function submitLearnAnswer(
       };
 
       await userProgress.insertOne(
-        { ...progress, userId },
+        {
+          ...progress,
+          userId,
+          ...(await queueFields(userId, item.entry, mongoSession)),
+        },
         { session: mongoSession },
       );
 

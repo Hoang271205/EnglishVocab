@@ -67,6 +67,7 @@ test(
       entries.map((entry) => ({
         ...initialProgress(entry.id, 0),
         userId: owner,
+        queueSchema: 1, reviewEnabled: true, queueReady: true, collectionId: entry.collectionId,
       })),
     );
     const apiMetrics: {

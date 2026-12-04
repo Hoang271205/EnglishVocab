@@ -1,3 +1,4 @@
+import { bumpLibraryVersion, refreshPublishedProgress } from '../modules/library/version.js';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -92,6 +93,7 @@ async function main() {
       }
     },
     apply: async (session, plan) => {
+      if (plan.entriesToInsert.length) { await bumpLibraryVersion(session); await refreshPublishedProgress(plan.entriesToInsert, session); }
       if (plan.entriesToInsert.length)
         await sharedEntries.insertMany(
           plan.entriesToInsert.map((e) => ({ _id: e.id, ...e })),

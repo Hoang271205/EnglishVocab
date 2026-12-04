@@ -1,0 +1,140 @@
+{
+  "nodeVersion": "22.23.5",
+  "readModel": {
+    "dataset": 10000,
+    "counterSizes": [
+      100,
+      1000,
+      10000
+    ],
+    "queueBatchPlans": [
+      {
+        "limit": 10,
+        "docsExamined": 50,
+        "keysExamined": 50
+      },
+      {
+        "limit": 100,
+        "docsExamined": 100,
+        "keysExamined": 100
+      }
+    ],
+    "concurrentMigrationToggleVerified": true,
+    "disabledPercent": 99,
+    "wrongCollectionPercent": 99,
+    "queueReturned": 1,
+    "queueDocsExamined": 1,
+    "queueKeysExamined": 1,
+    "dueDocsExamined": 0,
+    "levelsDocsExamined": 0,
+    "levelsKeysExamined": 10000,
+    "migration": {
+      "updated": 10000
+    },
+    "bootstrapBytes": 272,
+    "indexes": [
+      {
+        "name": "_id_",
+        "key": {
+          "_id": 1
+        }
+      },
+      {
+        "name": "progress_queue_schema",
+        "key": {
+          "userId": 1,
+          "queueSchema": 1
+        }
+      },
+      {
+        "name": "progress_enabled_due",
+        "key": {
+          "userId": 1,
+          "reviewEnabled": 1,
+          "nextReviewAt": 1,
+          "entryId": 1,
+          "queueReady": 1
+        }
+      },
+      {
+        "name": "progress_collection_due",
+        "key": {
+          "userId": 1,
+          "reviewEnabled": 1,
+          "collectionId": 1,
+          "nextReviewAt": 1,
+          "entryId": 1,
+          "queueReady": 1
+        }
+      },
+      {
+        "name": "progress_levels",
+        "key": {
+          "userId": 1,
+          "level": 1
+        }
+      },
+      {
+        "name": "userId_1_entryId_1",
+        "key": {
+          "userId": 1,
+          "entryId": 1
+        }
+      },
+      {
+        "name": "userId_1_nextReviewAt_1",
+        "key": {
+          "userId": 1,
+          "nextReviewAt": 1
+        }
+      },
+      {
+        "name": "userId_1_nextReviewAt_1_entryId_1",
+        "key": {
+          "userId": 1,
+          "nextReviewAt": 1,
+          "entryId": 1
+        }
+      }
+    ]
+  },
+  "snapshot": {
+    "countBoundary": 20000,
+    "snapshotBytes": 5818718,
+    "exactByteBoundaryAccepted": 8000000,
+    "oneByteOverBoundaryRejected": true,
+    "overCountRejected": true,
+    "overBytesRejected": true,
+    "concurrentOwners": 3,
+    "sameOwnerVersionsMonotonic": true,
+    "globalCounterUnchanged": true,
+    "staleDeleteVerified": true,
+    "catalogueVersionInvalidationVerified": true,
+    "streamMatchesLegacy": true
+  },
+  "sharedLimits": {
+    "atomicConcurrentRequests": 40,
+    "middlewareInstances": 2,
+    "sharedFailedLoginLimit": 3,
+    "successfulLoginsRefunded": true,
+    "globalCapacity": 16,
+    "contendingRequests": 32,
+    "sameKeyProviderCalls": 1,
+    "modelKeyIsolation": true,
+    "expiryVerified": true,
+    "errorReleasesLease": true,
+    "staleLeaseReclaimed": true,
+    "ttlIndexes": [
+      {
+        "name": "_id_"
+      },
+      {
+        "name": "expiresAt_1",
+        "expireAfterSeconds": 0
+      },
+      {
+        "name": "updatedAt_-1__id_-1"
+      }
+    ]
+  }
+}

@@ -113,6 +113,10 @@ try {
     entries.map((entry) => ({
       ...initialProgress(entry.id, learnedAt),
       userId: owner,
+      queueSchema: 1,
+      reviewEnabled: true,
+      queueReady: true,
+      collectionId: entry.collectionId,
     })),
   );
   if (process.env.REVIEW_BENCH_VERIFY_NOTEBOOK === '1') {

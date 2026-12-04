@@ -1,6 +1,9 @@
+import { hasQueueReadModel } from './queue-state.js';
 import { userProgress, reviewPreferences } from './collections.js';
 
 export async function progressSummary(userId: string, now: number) {
+  if (await hasQueueReadModel(userId))
+    return indexedProgressSummary(userId, now);
   const [levels, disabled, upcoming] = await Promise.all([
     // Return at most five rows instead of materialising every progress record in Node.
     userProgress
@@ -84,6 +87,49 @@ export async function progressSummary(userId: string, now: number) {
       ),
     ),
     nextReviewAt: upcoming[0]?.nextReviewAt ?? null,
+    levels: {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      ...Object.fromEntries(levels.map((row) => [row._id, row.count])),
+    },
+    serverTime: now,
+  };
+}
+
+async function indexedProgressSummary(userId: string, now: number) {
+  const [levels, disabledCount, dueCount, upcoming] = await Promise.all([
+    userProgress
+      .aggregate<{ _id: number; count: number }>([
+        { $match: { userId } },
+        { $group: { _id: '$level', count: { $sum: 1 } } },
+      ])
+      .toArray(),
+    userProgress.countDocuments({ userId, reviewEnabled: false }),
+    userProgress.countDocuments({
+      userId,
+      reviewEnabled: true,
+      nextReviewAt: { $lte: now },
+    }),
+    userProgress.findOne(
+      { userId, reviewEnabled: true, nextReviewAt: { $gt: now } },
+      {
+        sort: { nextReviewAt: 1, entryId: 1 },
+        projection: { _id: 0, nextReviewAt: 1 },
+      },
+    ),
+  ]);
+  const learnedCount = levels.reduce((sum, row) => sum + row.count, 0);
+  const disabled = Math.min(learnedCount, disabledCount);
+  return {
+    learnedCount,
+    masteredCount: levels.find((row) => row._id === 5)?.count ?? 0,
+    enabledCount: learnedCount - disabled,
+    disabledCount: disabled,
+    dueCount: Math.max(0, Math.min(learnedCount - disabled, dueCount)),
+    nextReviewAt: upcoming?.nextReviewAt ?? null,
     levels: {
       1: 0,
       2: 0,

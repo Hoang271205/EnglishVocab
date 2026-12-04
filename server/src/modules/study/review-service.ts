@@ -1,3 +1,4 @@
+import { hasQueueReadModel } from '../progress/queue-state.js';
 import {
   sessionItem,
   sessionTotal,
@@ -164,12 +165,20 @@ export async function createReviewSession(
       const items: ReviewSession['items'] = [];
       const batchSize = Math.max(50, limit * 2);
       let after: { nextReviewAt: number; entryId: string } | undefined;
+      const indexedQueue = await hasQueueReadModel(userId, mongoSession);
       // Keyset batches bound document hydration even for a large overdue queue.
       while (items.length < limit) {
         const due = await userProgress
           .find(
             {
               userId,
+              ...(indexedQueue
+                ? {
+                    reviewEnabled: true,
+                    queueReady: true,
+                    ...(collection ? { collectionId: collection } : {}),
+                  }
+                : {}),
               nextReviewAt: { $lte: now },
               ...(after
                 ? {
@@ -192,16 +201,18 @@ export async function createReviewSession(
           .limit(batchSize)
           .toArray();
         if (!due.length) break;
-        const disabled = await reviewPreferences
-          .find(
-            {
-              userId,
-              reviewEnabled: false,
-              entryId: { $in: due.map((item) => item.entryId) },
-            },
-            { session: mongoSession, projection: { entryId: 1 } },
-          )
-          .toArray();
+        const disabled = indexedQueue
+          ? []
+          : await reviewPreferences
+              .find(
+                {
+                  userId,
+                  reviewEnabled: false,
+                  entryId: { $in: due.map((item) => item.entryId) },
+                },
+                { session: mongoSession, projection: { entryId: 1 } },
+              )
+              .toArray();
         const disabledIds = new Set(disabled.map((item) => item.entryId));
         const eligible = due.filter((item) => !disabledIds.has(item.entryId));
         // Resolve without locking every candidate. Only selected personal entries
@@ -450,7 +461,16 @@ export async function submitReviewAnswer(
                         as: 'disabledPreference',
                       },
                     },
-                    { $project: { _id: 0, userId: 0 } },
+                    {
+                      $project: {
+                        _id: 0,
+                        userId: 0,
+                        queueSchema: 0,
+                        collectionId: 0,
+                        queueReady: 0,
+                        reviewEnabled: 0,
+                      },
+                    },
                   ],
                   { session: mongoSession },
                 )

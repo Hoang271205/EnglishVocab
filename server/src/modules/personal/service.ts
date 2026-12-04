@@ -157,6 +157,7 @@ export async function updatePersonalEntry(
         throw new ServiceError('conflict', 'Từ vừa thay đổi. Hãy tải lại.');
       }
 
+      if (progress) await userProgress.updateOne({ userId, entryId }, { $set: { collectionId: 'personal', queueReady: candidate.contentStatus === 'ready' && candidate.examples.length > 0 } }, { session: mongoSession });
       if (candidate.contentStatus === 'ready' && !progress) {
         const captured = await importReceipts.findOne(
           { userId, entryId, deleted: false },

@@ -343,3 +343,19 @@ forced cold-start performance is made.
   source `3749c60`, sin1 health confirmed. Three-collection API smoke and hashed
   asset cache headers pass; synthetic fixture cleaned. Raw evidence:
   `docs/performance/library-delivery-production-2026-12-04.json`.
+
+## Release 12–16 implementation
+
+12: one compact workspace bootstrap replaces three initializer requests, with
+owner-scoped auth and write/reload invalidation. 13: transactional eligibility
+metadata/indexes with resumable migration and legacy fallback. 14: indexed
+counters without preference joins; levels still scan index keys. Production index
+inventory/usage recorded; existing indexes retained. 15: versioned public catalogue
+cache, per-owner snapshot counters, bounded encoding and backpressured account
+export, preserving extension protocol 1 and 8 MB/20,000 guards. 16: shared Mongo
+quota/job/cache/lease coordination, including successful-login refunds and TTL
+expiry handling. No new Redis service or paid-provider test was used.
+
+Local acceptance and limitations are detailed in `docs/performance-improvements.md`
+and `docs/performance/scaling-local-2026-12-04.json`. Production rollout evidence
+will be appended after READY deployment, metadata migration and live smoke checks.

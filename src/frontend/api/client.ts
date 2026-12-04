@@ -173,7 +173,7 @@ function invalidateWrite(path: string, body: unknown) {
   if (path === '/api/transfers/snapshot' || path === '/api/extension/connect')
     return;
   if (path.startsWith('/api/study/')) {
-    const scopes = ['study'];
+    const scopes = ['study', 'workspace'];
     if (path.endsWith('/answer')) {
       scopes.push('dashboard', 'notebook', 'progress');
       if (!path.includes('/review/')) scopes.push('topics');
@@ -188,7 +188,7 @@ function invalidateWrite(path: string, body: unknown) {
       scopes.push('topics');
     invalidateReadScopes(scopes);
   } else if (path.startsWith('/api/settings')) {
-    invalidateReadScopes(['settings']);
+    invalidateReadScopes(['settings', 'workspace']);
   } else if (path.startsWith('/api/progress/')) {
     invalidateReadScopes(['dashboard', 'notebook', 'progress']);
   } else if (

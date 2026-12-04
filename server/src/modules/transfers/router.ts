@@ -50,6 +50,6 @@ transfersRouter.post(
 
     const result = await exportExtensionSnapshot(request.session.userId!);
 
-    response.json(result);
+    response.type('application/json').send(result.json);
   },
 );

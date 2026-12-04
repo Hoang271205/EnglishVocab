@@ -1,3 +1,4 @@
+import { queueFields } from '../progress/queue-state.js';
 import type { ClientSession } from 'mongodb';
 import { entrySchema } from '../../../../src/content/schema.js';
 import { initialProgress } from '../../../../src/domain/scheduler.js';
@@ -26,7 +27,13 @@ export async function enrollSavedEntry(
   requireSavedEntryReady(entry);
   await userProgress.updateOne(
     { userId, entryId: entry.id },
-    { $setOnInsert: { ...initialProgress(entry.id, Date.now()), userId } },
+    {
+      $setOnInsert: {
+        ...initialProgress(entry.id, Date.now()),
+        userId,
+        ...(await queueFields(userId, entry, session)),
+      },
+    },
     { upsert: true, session },
   );
 }

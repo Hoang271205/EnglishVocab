@@ -1,36 +1,28 @@
 import { useCallback, useState } from 'react';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
+import { workspaceBootstrap } from '../../api/workspaceBootstrap';
+import { invalidateReadScopes } from '../../api/readCache';
 import { reviewApi } from './review.api';
-import type {
-  ReviewBatchSize,
-  ReviewCollection,
-} from './review.types';
+import type { ReviewBatchSize, ReviewCollection } from './review.types';
 
-export function useReviewWorkspace(
-  hasPendingLearning: boolean,
-) {
-  const [sessionId, setSessionId] =
-    useState<string | null>(null);
+export function useReviewWorkspace(hasPendingLearning: boolean) {
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   const action = useAsyncAction();
 
   const load = useCallback(async (signal: AbortSignal) => {
-    const [pending, batchSize] = await Promise.all([
-      reviewApi.active(signal),
-      reviewApi.batchSize(signal),
-    ]);
-
-    return { pending, batchSize };
+    const result = await workspaceBootstrap(signal);
+    return {
+      pending: result.review,
+      batchSize: result.settings.settings.reviewBatchSize,
+    };
   }, []);
 
   const resource = useAsyncResource(load);
   const pending = resource.data?.pending ?? null;
 
-  async function start(
-    collection: ReviewCollection,
-    limit: ReviewBatchSize,
-  ) {
+  async function start(collection: ReviewCollection, limit: ReviewBatchSize) {
     if (
       resource.loading ||
       !resource.data ||
@@ -53,6 +45,7 @@ export function useReviewWorkspace(
   }
 
   function reload() {
+    invalidateReadScopes(['workspace']);
     action.clearError();
     resource.reload();
   }

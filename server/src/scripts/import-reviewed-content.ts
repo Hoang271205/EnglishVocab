@@ -1,3 +1,4 @@
+import { bumpLibraryVersion, refreshPublishedProgress } from '../modules/library/version.js';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { ClientSession } from 'mongodb';
@@ -109,6 +110,7 @@ async function main() {
       }
     },
     apply: async (session, plan) => {
+      if (plan.entriesToInsert.length) { await bumpLibraryVersion(session); await refreshPublishedProgress(plan.entriesToInsert, session); }
       if (plan.authoredDraftEntryIds && !approveAuthored) {
         throw new Error('Gói có bản nháp biên tập. Duyệt nội dung rồi thêm --approve-authored để ghi.');
       }
