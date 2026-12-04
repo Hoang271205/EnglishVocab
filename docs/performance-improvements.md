@@ -1,6 +1,25 @@
 # Frontend and API load improvements
 
-## Checkpoint paused by user — 2026-12-04
+## Current release — tasks 02, 05, 06, 07 completed
+
+Production deployment `dpl_A2fid8HLAzvY8s7z6RkYWWRu782c` is READY at
+https://englishvocab-ten.vercel.app in sin1. The final 100-answer run on Node 22
+measured p50 174.5 ms, p95 267.9 ms, max 576 ms; 100/100 were ≤1000 ms under the
+documented single-user mobile/CPU/network profile. All requests confirmed the
+sin1 serving region and the combined progress-state read. Production notebook
+smoke checks verified 50-row pagination, 100 due before review and 0 due after.
+Fixtures were cleaned. Report:
+`docs/performance/review-latency-production-phase567-2026-12-04.json`.
+
+The earlier iad1 run measured p95 3709.3 ms. Region placement provided the main
+latency reduction. Task 05 reduces command count; this run does not establish a
+separate latency improvement for it (the sin1 run before 05 had p95 255.6 ms).
+Task 07 local query improvements do not establish a production notebook p95.
+Cold starts were not forced; first-answer/steady/idle groups are reported
+separately. Existing exact counts and substring search still scale with account
+metadata. No GitHub required performance check has been configured.
+
+## Historical checkpoint paused by user — 2026-12-04
 
 The user stopped further optimization/benchmarking and requested commit/push.
 Task 04 was deployed READY to production as
@@ -224,3 +243,63 @@ This deployment predates task 04. A public read of the actual imported
 `/api/health` returned no Server-Timing header. The task 04 working tree still
 needs deployment before its production SLO can be tested. No deployment or
 production benchmark writes have been performed by this audit.
+
+## Tasks 02, 05, 06, 07 — 2026-12-04 follow-up
+
+The Singapore deployment was verified READY on production (`sin1`, Git deployment
+`dpl_EvoBWPKtpivyL1MjLgowp2B9tk9M`). The same dataset fingerprint and profile as
+the `iad1` baseline achieved p50 176.1 ms, p95 255.6 ms, max 563.2 ms and 100/100
+under one second. The first answer took 335.8 ms; steady p95 was 240.3 ms and
+idle-6s p95 308.6 ms. These are single-user measurements with the documented
+network/CPU profile, not a global traffic or forced-cold-start guarantee. Raw
+samples: `docs/performance/review-latency-production-sin1-2026-12-04.json`.
+
+Task 05 combines the progress read and disabled-preference read in one indexed
+aggregation under the same transaction. A new successful answer performs six
+DB operations plus commit instead of seven plus commit. The transaction,
+idempotent receipt, version checks, and server grading remain authoritative.
+The lookup uses `userId_1_reviewEnabled_1_entryId_1` with zero collection scans
+in the real replica-set integration fixture. Do not add overlapping timing
+stages together or treat a reduced command count as a measured latency percentage.
+
+Task 06 adds an explicit regression command, `npm run test:review-regression`.
+It runs real transaction checks, the local p50 ≤500 ms/p95 ≤1000 ms profile,
+and mobile browser tests. The browser holds an answer response, verifies no
+correct/incorrect feedback appears before confirmation, verifies a second form
+submission does not produce a second POST, and checks the pending UI acknowledges
+within 100 ms at 4× CPU slowdown. This command is available to run; it has not
+been wired to required GitHub checks. The existing popover test now waits for
+resize/scroll settlement to avoid a false close during assertions.
+
+Task 07 carries compact personal entries through the union/group instead of
+looking them up again. Preference joins run after scope/metadata filters in the
+count branch and after pagination for rows, except due-only queries which need
+preferences before pagination to preserve exact results. Exact all/scope/filter
+counts, Vietnamese search, review-enabled counts, and the 50-row API remain.
+`npm run test:notebook-integration` compares against frozen pre-change behavior
+at 100/1000/10000 items over 13 query cases, including deleted entries, duplicate
+membership, foreign-owner entries, due-only and empty intersections.
+
+One local 10000-item run measured the first page at 1223→761 ms, text search at
+1205→530 ms and personal scope at 1184→372 ms. For an absent search, explain
+removed the personal-entry lookup and skipped preference joins for zero matches;
+shared metadata still examines 10000 documents. These are local fixture query
+measurements, not production p95. Exact counts still require account metadata
+work and substring search is not index-backed; a materialized read model or
+search index remains a possible later step if production cardinality requires it.
+
+Release verification note: API-created deployments initially inherited the
+project's legacy `iad1` default instead of the expected file-based setting. That
+release was replaced by the previously verified Singapore deployment, and the
+project default was explicitly set with `resourceConfig.functionDefaultRegions`
+to `["sin1"]`. The replacement 05–07 deployment
+`dpl_A2fid8HLAzvY8s7z6RkYWWRu782c` is READY in `sin1`; the production health
+response was also verified as `hkg1::sin1` with a 125 ms initialization span.
+The one API PATCH containing both legacy and modern region fields was rejected;
+the corrected PATCH used only the modern field. No pool sizes/timeouts changed.
+
+The complete regression command passed on Node 22.23.5: local p50 110.4 ms,
+p95 127.3 ms, max 175.5 ms over 100 answers, transaction integration and mobile
+browser checks. The local notebook integration also passed on Node 22:
+100/1000/10000 entries, 13 cases per size. In that run first-page query time
+was 1298→731 ms. These local figures are kept separate from production results.

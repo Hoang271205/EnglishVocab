@@ -77,7 +77,7 @@ export async function listNotebook(
   if (query.level) filter['progress.level'] = Number(query.level);
   if (query.dueOnly === 'true') {
     filter.progress = { $ne: null };
-    filter.reviewEnabled = true;
+
     filter['progress.nextReviewAt'] = { $lte: Date.now() };
   }
   if (query.status === 'draft') filter['entry.contentStatus'] = 'draft';
@@ -97,6 +97,25 @@ export async function listNotebook(
     query.scope === 'learned'
       ? { progress: { $ne: null } }
       : { $or: [{ 'entry.collectionId': 'personal' }, { saved: true }] };
+  const preferenceStages: Document[] = [
+    {
+      $lookup: {
+        from: reviewPreferences.collectionName,
+        localField: '_id',
+        foreignField: 'entryId',
+        pipeline: [{ $match: { userId } }, { $project: { reviewEnabled: 1 } }],
+        as: 'preference',
+      },
+    },
+    {
+      $set: {
+        reviewEnabled: {
+          $ifNull: [{ $arrayElemAt: ['$preference.reviewEnabled', 0] }, true],
+        },
+      },
+    },
+    { $project: { entry: 1, progress: 1, reviewEnabled: 1, saved: 1 } },
+  ];
   const [result] = await userProgress
     .aggregate<{
       rows: NotebookPage['rows'];
@@ -123,6 +142,16 @@ export async function listNotebook(
                 $project: {
                   _id: 0,
                   entryId: '$entry.id',
+                  entry: {
+                    id: '$entry.id',
+                    revision: '$entry.revision',
+                    collectionId: '$entry.collectionId',
+                    headword: '$entry.headword',
+                    partOfSpeech: '$entry.partOfSpeech',
+                    meaningVi: '$entry.meaningVi',
+                    cefr: '$entry.cefr',
+                    contentStatus: '$entry.contentStatus',
+                  },
                   saved: { $literal: false },
                 },
               },
@@ -143,6 +172,7 @@ export async function listNotebook(
             _id: '$entryId',
             saved: { $max: '$saved' },
             progress: { $max: '$progress' },
+            entry: { $max: '$entry' },
           },
         },
         {
@@ -155,50 +185,14 @@ export async function listNotebook(
           },
         },
         {
-          $lookup: {
-            from: personalEntries.collectionName,
-            localField: '_id',
-            foreignField: 'entry.id',
-            pipeline: [
-              { $match: { userId } },
-              { $replaceWith: '$entry' },
-              { $project: entryProjection },
-            ],
-            as: 'personal',
-          },
-        },
-        {
           $set: {
             entry: {
-              $arrayElemAt: [{ $concatArrays: ['$shared', '$personal'] }, 0],
+              $ifNull: [{ $arrayElemAt: ['$shared', 0] }, '$entry'],
             },
           },
         },
-        { $match: { entry: { $exists: true } } },
-        {
-          $lookup: {
-            from: reviewPreferences.collectionName,
-            localField: '_id',
-            foreignField: 'entryId',
-            pipeline: [
-              { $match: { userId } },
-              { $project: { reviewEnabled: 1 } },
-            ],
-            as: 'preference',
-          },
-        },
-        {
-          $set: {
-            progress: { $ifNull: ['$progress', null] },
-            reviewEnabled: {
-              $ifNull: [
-                { $arrayElemAt: ['$preference.reviewEnabled', 0] },
-                true,
-              ],
-            },
-          },
-        },
-        { $project: { entry: 1, progress: 1, reviewEnabled: 1, saved: 1 } },
+        { $match: { entry: { $ne: null } } },
+        { $set: { progress: { $ifNull: ['$progress', null] } } },
         {
           $facet: {
             all: [{ $count: 'count' }],
@@ -206,6 +200,10 @@ export async function listNotebook(
             counts: [
               { $match: scope },
               { $match: filter },
+              ...preferenceStages,
+              ...(query.dueOnly === 'true'
+                ? [{ $match: { reviewEnabled: true } }]
+                : []),
               {
                 $group: {
                   _id: null,
@@ -217,9 +215,13 @@ export async function listNotebook(
             rows: [
               { $match: scope },
               { $match: filter },
+              ...(query.dueOnly === 'true'
+                ? [...preferenceStages, { $match: { reviewEnabled: true } }]
+                : []),
               { $sort: { _id: 1 } },
               { $skip: (query.page - 1) * pageSize },
               { $limit: pageSize },
+              ...(query.dueOnly === 'true' ? [] : preferenceStages),
               { $project: { _id: 0 } },
             ],
           },
