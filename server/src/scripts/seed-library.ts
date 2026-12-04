@@ -1,3 +1,4 @@
+import { bumpLibraryVersion, refreshPublishedProgress } from '../modules/library/version.js';
 import { isDeepStrictEqual } from 'node:util';
 import {
   client,
@@ -75,6 +76,8 @@ async function main() {
       }
 
       if (content.entries.length > 0) {
+        await bumpLibraryVersion(session);
+        await refreshPublishedProgress(content.entries, session);
         await sharedEntries.bulkWrite(
           content.entries.map((entry) => ({
             updateOne: {

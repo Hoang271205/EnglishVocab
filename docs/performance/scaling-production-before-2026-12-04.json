@@ -1,0 +1,67 @@
+{
+  "recordedAt": "2026-12-04T15:39:23.996Z",
+  "progressRows": 68,
+  "unmigratedRows": 68,
+  "indexes": [
+    {
+      "name": "_id_",
+      "key": {
+        "_id": 1
+      }
+    },
+    {
+      "name": "userId_1_entryId_1",
+      "key": {
+        "userId": 1,
+        "entryId": 1
+      }
+    },
+    {
+      "name": "userId_1_nextReviewAt_1",
+      "key": {
+        "userId": 1,
+        "nextReviewAt": 1
+      }
+    },
+    {
+      "name": "userId_1_nextReviewAt_1_entryId_1",
+      "key": {
+        "userId": 1,
+        "nextReviewAt": 1,
+        "entryId": 1
+      }
+    }
+  ],
+  "usage": [
+    {
+      "name": "userId_1_nextReviewAt_1_entryId_1",
+      "accesses": {
+        "ops": 12,
+        "since": "2026-11-23T16:27:58.244Z"
+      }
+    },
+    {
+      "name": "_id_",
+      "accesses": {
+        "ops": 0,
+        "since": "2026-11-23T16:27:58.244Z"
+      }
+    },
+    {
+      "name": "userId_1_nextReviewAt_1",
+      "accesses": {
+        "ops": 0,
+        "since": "2026-11-23T16:27:58.244Z"
+      }
+    },
+    {
+      "name": "userId_1_entryId_1",
+      "accesses": {
+        "ops": 659,
+        "since": "2026-11-23T16:27:58.244Z"
+      }
+    }
+  ],
+  "sharedReadyEntries": 4435,
+  "decision": "Retain all pre-existing indexes; a short usage snapshot is insufficient evidence for removal."
+}

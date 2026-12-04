@@ -98,6 +98,8 @@ test(
         };
       } else if (url.pathname === '/api/auth/logout') {
         body = {};
+      } else if (url.pathname === '/api/workspace/bootstrap') {
+        body = { settings, learn: null, review: null };
       } else if (url.pathname === '/api/settings') {
         body = settings;
       } else if (url.pathname.endsWith('/active')) {
@@ -250,6 +252,10 @@ test(
     );
     releaseAuth();
     await page.getByRole('heading', { name: 'Bắt đầu ôn tập' }).waitFor();
+    assert.equal(count('/api/workspace/bootstrap'), 1);
+    assert.equal(count('/api/study/learn/active'), 0);
+    assert.equal(count('/api/study/review/active'), 0);
+    assert.equal(count('/api/settings'), 0);
 
     await t.test(
       'all three main pages reuse completed requests during rapid navigation',
@@ -417,7 +423,7 @@ test(
     await t.test(
       'logout and login do not reuse the previous account cache',
       async () => {
-        const before = count('/api/settings');
+        const before = count('/api/workspace/bootstrap');
         const accountTrigger = page.getByRole('button', {
           name: 'Menu tài khoản của Alice',
         });
@@ -450,7 +456,7 @@ test(
         await page
           .getByRole('heading', { name: 'Bạn đã ôn xong các từ đến hạn!' })
           .waitFor();
-        assert.ok(count('/api/settings') > before);
+        assert.ok(count('/api/workspace/bootstrap') > before);
         await nav('Sổ tay');
         await word().waitFor();
       },

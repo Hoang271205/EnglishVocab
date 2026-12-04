@@ -1,3 +1,4 @@
+import { streamAccountExport } from './export.js';
 import { listNotebook, notebookQuery } from './list.js';
 import { notebookDetail, lookupNotebook } from './detail.js';
 import { z } from 'zod';
@@ -10,7 +11,6 @@ import {
   importReceipts,
   extensionEntryLinks,
 } from '../transfers/collections.js';
-import { getUserSettings } from '../settings/service.js';
 
 export const notebookRouter = Router();
 notebookRouter.use(requireAuth);
@@ -22,7 +22,19 @@ notebookRouter.use((_request, response, next) => {
 async function notebook(userId: string) {
   const [progress, preferences, personal, captured] = await Promise.all([
     userProgress
-      .find({ userId }, { projection: { _id: 0, userId: 0 } })
+      .find(
+        { userId },
+        {
+          projection: {
+            _id: 0,
+            userId: 0,
+            queueSchema: 0,
+            collectionId: 0,
+            queueReady: 0,
+            reviewEnabled: 0,
+          },
+        },
+      )
       .toArray(),
     reviewPreferences
       .find(
@@ -147,18 +159,7 @@ notebookRouter.get('/lookup', async (request, response) => {
 
 // Export only the authenticated learner's data, never credentials or sessions.
 notebookRouter.get('/export', async (request, response) => {
-  const userId = request.session.userId!;
-  const [rows, settings] = await Promise.all([
-    notebook(userId),
-    getUserSettings(userId),
-  ]);
-  response.json({
-    format: 'englishvocab-account-export',
-    version: 1,
-    exportedAt: Date.now(),
-    rows,
-    settings,
-  });
+  await streamAccountExport(request.session.userId!, response);
 });
 
 notebookRouter.get('/extension-ids/:entryId', async (request, response) => {

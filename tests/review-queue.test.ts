@@ -54,6 +54,7 @@ function fixture(t: TestContext, disabled: string[] = []) {
         withTransaction: (callback: () => Promise<unknown>) => callback(),
       }),
   );
+  t.mock.method(userProgress, 'findOne', async () => ({ entryId: 'legacy' }));
   t.mock.method(studySessions, 'findOne', async () => null);
   t.mock.method(studySessions, 'insertOne', async (session: ReviewSession) => {
     inserted.push(session);

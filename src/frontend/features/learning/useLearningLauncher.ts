@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
+import { workspaceBootstrap } from '../../api/workspaceBootstrap';
+import { invalidateReadScopes } from '../../api/readCache';
 import { learningApi } from './learning.api';
 
 export function useLearningLauncher() {
@@ -9,12 +11,8 @@ export function useLearningLauncher() {
   const action = useAsyncAction();
 
   const load = useCallback(async (signal: AbortSignal) => {
-    const [pending, preferences] = await Promise.all([
-      learningApi.active(signal),
-      learningApi.preferences(signal),
-    ]);
-
-    return { pending, preferences };
+    const result = await workspaceBootstrap(signal);
+    return { pending: result.learn, preferences: result.settings.settings };
   }, []);
 
   const resource = useAsyncResource(load);
@@ -57,6 +55,7 @@ export function useLearningLauncher() {
   }
 
   function reload() {
+    invalidateReadScopes(['workspace']);
     action.clearError();
     resource.reload();
   }

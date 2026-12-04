@@ -1,3 +1,6 @@
+import { ensureQuotaIndexes } from '../services/shared-rate-limit.js';
+import { ensureExampleIndexes } from '../modules/dictionary/shared-examples.js';
+import { ensureLibraryVersion } from '../modules/library/version.js';
 import { db, connectMongo } from './mongo.js';
 import { ensureUserIndexes } from '../modules/auth/users.js';
 import { ensurePasswordResetIndexes } from '../modules/auth/reset-store.js';
@@ -24,4 +27,7 @@ export async function prepareDatabase() {
   await ensureStudyIndexes();
   await ensureTransferIndexes();
   await ensureSnapshotCounter();
+  await ensureLibraryVersion();
+  await ensureQuotaIndexes();
+  await ensureExampleIndexes();
 }

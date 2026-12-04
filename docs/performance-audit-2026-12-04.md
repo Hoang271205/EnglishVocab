@@ -343,3 +343,35 @@ forced cold-start performance is made.
   source `3749c60`, sin1 health confirmed. Three-collection API smoke and hashed
   asset cache headers pass; synthetic fixture cleaned. Raw evidence:
   `docs/performance/library-delivery-production-2026-12-04.json`.
+
+## Release 12–16 implementation
+
+12: one compact workspace bootstrap replaces three initializer requests, with
+owner-scoped auth and write/reload invalidation. 13: transactional eligibility
+metadata/indexes with resumable migration and legacy fallback. 14: indexed
+counters without preference joins; levels still scan index keys. Production index
+inventory/usage recorded; existing indexes retained. 15: versioned public catalogue
+cache, per-owner snapshot counters, bounded encoding and backpressured account
+export, preserving extension protocol 1 and 8 MB/20,000 guards. 16: shared Mongo
+quota/job/cache/lease coordination, including successful-login refunds and TTL
+expiry handling. No new Redis service or paid-provider test was used.
+
+Local acceptance and limitations are detailed in `docs/performance-improvements.md`
+and `docs/performance/scaling-local-2026-12-04.json`. Production rollout evidence
+is recorded below after READY deployment, metadata migration and live smoke checks.
+
+
+### Production acceptance — tasks 12–16
+
+READY `dpl_J8GqjPx9ydn7ZdsKDLZXHGB97R7V` at EnglishVocab, sin1, source `088b209`.
+Migration updated 68/68 rows; authoritative-field SHA-256 before/after matched.
+Bootstrap initialization is 1 request; queue/grade/metadata checks passed. Snapshot
+exports 4435 entries/6138028 bytes with owner-scoped monotonic versions; account
+export returned the fixture's 20 rows. Synthetic fixtures were removed.
+
+100-answer production regression: p50 175.1 ms, p95 258.6 ms, max 358.8 ms;
+100/100 server-confirmed results ≤1 second under the same single-user profile and
+dataset fingerprint as the prior production run. No forced platform cold start,
+live multi-instance stress or paid provider call is claimed. Raw evidence:
+`docs/performance/scaling-production-2026-12-04.json`,
+`docs/performance/review-latency-production-phase1216-2026-12-04.json`.

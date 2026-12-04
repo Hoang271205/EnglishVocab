@@ -1,6 +1,27 @@
 # Frontend and API load improvements
 
-## Current release — tasks 02, 05, 06, 07 completed
+## Current release — tasks 12–16 completed
+
+READY production deployment `dpl_J8GqjPx9ydn7ZdsKDLZXHGB97R7V`, application commit
+`088b2097bf2498921d5be178ddcc44d69fe924c3`, serves EnglishVocab in sin1.
+All 68 existing progress rows were migrated; no unmigrated rows remain. Digests
+of authoritative progress fields match before/after migration. Production startup
+uses one bootstrap (no settings/learn-active/review-active initializer requests).
+Queue filtering, server-confirmed grading, metadata retention, owner-only account
+export and protocol-1 snapshots passed with a cleaned synthetic account.
+
+The final fixed-profile production run measured 100/100 answers under 1000 ms:
+p50 175.1 ms, p95 258.6 ms, max 358.8 ms. This is a single-user synthetic run,
+not a guarantee for all traffic; platform cold starts were not forced. The
+same dataset fingerprint and 390×844/4× CPU/80 ms/5Mbps-down/1Mbps-up profile
+were retained, including the first answer and ten idle-6s cases. Every receipt
+was verified outside its transaction; the benchmark fixture was cleaned.
+Evidence: `docs/performance/scaling-production-2026-12-04.json` and
+`docs/performance/review-latency-production-phase1216-2026-12-04.json`.
+Task 09 remains excluded; the previously deferred CSS route split is unchanged.
+
+
+## Prior release — tasks 02, 05, 06, 07 completed
 
 Production deployment `dpl_A2fid8HLAzvY8s7z6RkYWWRu782c` is READY at
 https://englishvocab-ten.vercel.app in sin1. The final 100-answer run on Node 22
@@ -383,3 +404,136 @@ fixture progress immediately changes learned/processed from 0 to 1. The fixture
 account, progress and auth session were removed. Evidence:
 `docs/performance/library-delivery-production-2026-12-04.json`.
 Guest mobile screenshots before/after have identical SHA-256 hashes.
+
+## Release 12–16 — implementation and local verification
+
+Production rollout completed; the following results are local unless labelled
+production. Task 09 remains excluded. This release preserves server grading,
+transactions, receipt idempotency and the installed extension's protocol 1.
+
+### 12 — Workspace bootstrap
+
+`GET /api/workspace/bootstrap` authenticates once and reads settings plus compact
+active-session metadata (id/index/phase/total) concurrently. The unique active
+session index ensures one pending mode per user. Both launchers share this request
+and a 15-second completed-read cache that bridges parent/lazy workspace mounting.
+Study/settings writes invalidate it before/after dispatch; manual reload forces a
+new generation. Settings and full session/detail endpoints remain independent.
+Browser verification expects one bootstrap and zero initial settings/learn-active/
+review-active requests, replacing those three initializer requests. Auth gating
+and public landing behavior are unchanged.
+
+### 13 — Indexed review eligibility
+
+Progress stores derived `queueSchema`, `reviewEnabled`, `collectionId` and
+`queueReady` fields. Learn/enroll/toggle changes update the derived state in the
+same transaction. Personal edits refresh readiness; deletion removes progress;
+supported catalogue publishers refresh affected progress and bump catalogue
+version in their transaction. Original progress/receipts remain authoritative.
+
+An account with any unmigrated progress uses the original queue/summary path.
+`npm run db:migrate:queue` backfills in bounded, retryable transaction batches;
+re-running resumes safely. New indexes filter enabled collection candidates
+before full entries are hydrated. Date/id ordering and no-due behavior are
+preserved; only selected personal entries receive locks.
+
+In a 10,000-row fixture with 99% disabled and 99% outside the selected collection,
+the eligible query examines 1 key/1 document. With 100 eligible selected-collection
+words, 10/100-word batches examine 50/100 documents respectively, preserving the
+expected order. These bounds apply to the tested ready-entry datasets; malformed
+or unmigrated data can still require the fallback scan.
+
+### 14 — Dashboard and index inventory
+
+Migrated dashboards compute counts with covered level/enabled/date indexes and
+no preference lookup. Time is supplied per request, so a future word becomes due
+without a cache invalidation job. Level counts still scan O(N) index keys; no
+constant-time materialized counters are claimed. Real executionStats show zero
+documents fetched for due and level counters (10,000 keys for levels).
+Differential tests cover 100/1,000/10,000 rows, due-time boundaries, toggles,
+enrollment, deletions, account isolation and migration concurrent with a toggle.
+
+Production before rollout had 68 progress rows, all unmigrated. The index inventory
+and usage snapshot is stored in `scaling-production-before-2026-12-04.json`.
+Existing indexes are retained; low traffic and one snapshot do not justify
+removal. New progress indexes, TTL indexes and catalogue version initialization
+were applied successfully by `db:prepare`; declaration alone is not the evidence.
+
+### 15 — Snapshot and account export
+
+Public catalogue JSON is validated/encoded once per published version per warm
+instance and cached for at most 30 seconds as a defensive bound. Supported
+insert-only publishers bump `library_versions` atomically with inserts; manual
+catalogue edits must bump that version too. Personal data is never cached across
+requests. Both sources are iterated in batches, each entry is validated and
+encoded once, and the route sends the already-encoded response. Wire format stays
+protocol 1: this reduces repeated DB/validation work, not full-snapshot transfer
+bytes. The existing 20,000-entry/8,000,000-byte limits remain in force.
+
+Snapshot sequence writes are per owner, floored by the legacy global version for
+compatibility, so different users no longer contend on a global counter. Same-owner
+concurrent versions remain monotonic. Tests verify exactly 8,000,000 bytes passes,
+8,000,001 fails, 20,000 entries passes, 20,001 fails, concurrent owners, duplicate
+IDs, fresh personal deletes and catalogue-version invalidation.
+
+Account export keeps the existing JSON format/data but streams full rows from
+Mongo cursors with HTTP backpressure and closes cursors on cancellation. Shared
+rows now have stable entry-ID order; personal rows retain createdAt order. This
+avoids a full account-sized Node array; Mongo joins/grouping still do work
+proportional to membership and use allowDiskUse where supported. The protocol-1
+snapshot still holds a bounded encoded payload and public cache in memory; no
+universal RSS bound under arbitrary request concurrency is claimed.
+
+### 16 — Shared service limits
+
+MongoDB now coordinates auth/example quotas, per-key example jobs, cache and 16
+provider leases across instances. No Redis/infrastructure subscription was added.
+Quota windows remain anchored at the first request; successful logins refund
+their original window only. IP normalization, endpoint limits, error payloads,
+credential checks and authVersion behavior remain unchanged. Storage errors fail
+closed. TTL deletion is asynchronous; expiry is checked explicitly in code.
+
+Example keys include model plus schema/prompt version. Positive cache TTL is six
+hours; null results live 30 seconds; successful writes trim the cache to 500
+records. Provider errors release jobs/leases in finally; crashed invocations lose
+their lease after 30 seconds. The provider itself retains its 8-second timeout.
+Request timing records cache hit/miss, capacity rejection and provider duration;
+no dollar-cost estimate or paid production generation is claimed.
+
+Two independent middleware instances share a three-failure test login quota;
+40 concurrent increments are atomic; 32 competing requests acquire exactly 16
+leases. Same-key calls generate once, model changes/expiry isolate cache entries,
+and timeout/failure releases capacity. These are Mongo integration tests with a
+mocked provider, not an observed multi-instance Vercel load test.
+
+### Validation and rollback
+
+Commands: `npm run check`, `npm run typecheck:server`,
+`npm run test:frontend-delivery`, `npm run test:scaling-integration`,
+`npm run test:study-integration`, `npm run test:review-performance`.
+Raw local evidence: `docs/performance/scaling-local-2026-12-04.json`.
+
+Rollout: apply `db:prepare`, deploy synchronized writers, let old invocations drain,
+then run `db:migrate:queue`. The migration CLI records authoritative-field hashes
+and remaining unmigrated rows. If older writers are restored, run
+`db:migrate:queue -- --refresh` before returning to the optimized read path, since
+old writers do not maintain queue metadata. During a partial migration the
+account falls back to the original behavior. No progress level/schedule field is
+rewritten by the migration.
+
+Final local checks: 94 unit tests, FE/BE typecheck, lint, 10 frontend delivery/
+navigation/motion checks, study transaction regression and all three scaling
+integration suites pass on Node 22.23.5. The unchanged review timing profile over
+100 local real-DB answers measured p50 109.7 ms, p95 114.6 ms, max 155.7 ms;
+100/100 under one second. This is a regression check, not production evidence.
+Raw timing: `docs/performance/review-latency-local-phase1216-2026-12-04.json`.
+
+
+Production snapshot smoke exported 4435 shared entries (6,138,028 snapshot bytes).
+First/subsequent API call totals were 1444/827 ms; they include transfer/client
+JSON parsing and do not prove cold-start or per-instance cache-hit performance.
+Same-owner snapshot versions increased while the legacy global counter did not
+change. The streamed account export returned exactly the fixture's 20 rows with
+internal queue metadata excluded. No paid example-provider request was made.
+The source release is deployed; subsequent evidence-only commits do not change
+application behavior. GitHub required CI/performance gates remain unconfigured.

@@ -1,3 +1,4 @@
+import { workspaceRouter } from './modules/workspace/router.js';
 import { timeStage } from './observability/timing.js';
 import express from 'express';
 import { observeRequests } from './middleware/request-observation.js';
@@ -66,6 +67,7 @@ export function createApp({
   app.use('/api/library', libraryRouter);
   app.use('/api/progress', progressRouter);
   app.use('/api/study', studyRouter);
+  app.use('/api/workspace', workspaceRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/transfers', transfersRouter);
   app.use('/api/notebook', notebookRouter);

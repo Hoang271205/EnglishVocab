@@ -1,7 +1,7 @@
 import { signIn } from './sign-in.js';
 import { accountRouter } from './account-router.js';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { sharedRateLimit } from '../../services/shared-rate-limit.js';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import {
@@ -21,12 +21,11 @@ const loginSchema = z
   })
   .strict();
 
-const loginLimiter = rateLimit({
+const loginLimiter = sharedRateLimit({
+  namespace: 'auth-login',
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: {
     error: {
       code: 'TOO_MANY_ATTEMPTS',

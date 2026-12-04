@@ -58,7 +58,9 @@
     "db:migrate:topics": "tsx server/src/scripts/migrate-topic-learning.ts",
     "db:migrate:saved": "tsx server/src/scripts/migrate-saved-sources.ts",
     "test:library-integration": "node --import tsx --test tests/integration/topic-library.test.ts",
-    "test:frontend-delivery": "NODE_ENV=production npm run build:frontend && node --import tsx --test tests/integration/frontend-assets.test.ts tests/browser/navigation.test.ts tests/browser/motion.test.ts"
+    "test:frontend-delivery": "NODE_ENV=production npm run build:frontend && node --import tsx --test tests/integration/frontend-assets.test.ts tests/browser/navigation.test.ts tests/browser/motion.test.ts",
+    "test:scaling-integration": "node --import tsx --test tests/integration/scaling-read-model.test.ts tests/integration/snapshot-scaling.test.ts tests/integration/shared-limits.test.ts",
+    "db:migrate:queue": "tsx server/src/scripts/migrate-progress-queue.ts"
   },
   "dependencies": {
     "@vercel/functions": "^3.10.3",
