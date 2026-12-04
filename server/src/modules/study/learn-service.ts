@@ -1,3 +1,10 @@
+import {
+  sessionItem,
+  sessionTotal,
+  sessionProjection,
+} from './session-window.js';
+import type { SessionWindow } from './session-window.js';
+import { sessionSkipped } from './session-window.js';
 import { randomUUID } from 'node:crypto';
 import { gradeAnswer } from '../../../../src/domain/grading.js';
 import { initialProgress } from '../../../../src/domain/scheduler.js';
@@ -14,8 +21,8 @@ import type { LearnSession } from './collections.js';
 
 type LearnAction = 'recall' | 'front' | 'pause' | 'resume' | 'draft' | 'skip';
 
-export function sessionView(session: LearnSession) {
-  const item = session.items[session.index];
+export function sessionView(session: SessionWindow<LearnSession>) {
+  const item = sessionItem(session);
   const visible = !session.paused && Boolean(item);
 
   return {
@@ -25,8 +32,8 @@ export function sessionView(session: LearnSession) {
     version: session.version,
     phase: session.phase,
     index: session.index,
-    total: session.items.length,
-    skippedCount: session.items.filter((item) => item.skipped).length,
+    total: sessionTotal(session),
+    skippedCount: sessionSkipped(session),
     paused: session.paused,
     draftAnswer: session.draftAnswer,
     createdAt: session.createdAt,
@@ -45,10 +52,10 @@ export function sessionView(session: LearnSession) {
 }
 
 async function requireSession(userId: string, sessionId: string) {
-  const session = await studySessions.findOne({
-    _id: sessionId,
-    userId,
-  });
+  const session = await studySessions.findOne<SessionWindow<LearnSession>>(
+    { _id: sessionId, userId, mode: 'learn' },
+    { projection: sessionProjection('learn') },
+  );
 
   if (!session || session.mode !== 'learn') {
     throw new ServiceError('not-found', 'Không tìm thấy phiên học.');
@@ -62,11 +69,10 @@ export async function getLearnSession(userId: string, sessionId: string) {
 }
 
 export async function getActiveLearnSession(userId: string) {
-  const session = await studySessions.findOne({
-    userId,
-    active: true,
-    mode: 'learn',
-  });
+  const session = await studySessions.findOne<SessionWindow<LearnSession>>(
+    { userId, active: true, mode: 'learn' },
+    { projection: sessionProjection('learn') },
+  );
 
   return session?.mode === 'learn' ? sessionView(session) : null;
 }
@@ -110,7 +116,7 @@ async function createLearningFromSource(
     mongoSession.withTransaction(async () => {
       const active = await studySessions.findOne(
         { userId, active: true },
-        { session: mongoSession },
+        { session: mongoSession, projection: { _id: 1 } },
       );
 
       if (active) {
@@ -260,14 +266,21 @@ export async function changeLearnSession(
 
   session.version += 1;
 
-  const result = await studySessions.replaceOne(
+  const result = await studySessions.updateOne(
     {
       _id: sessionId,
       userId,
       version,
       active: true,
     },
-    session,
+    {
+      $set: {
+        paused: session.paused,
+        draftAnswer: session.draftAnswer,
+        phase: session.phase,
+        version: session.version,
+      },
+    },
   );
 
   if (result.matchedCount !== 1) {
@@ -289,9 +302,9 @@ export async function submitLearnAnswer(
 ) {
   return client.withSession(async (mongoSession) =>
     mongoSession.withTransaction(async () => {
-      const session = await studySessions.findOne(
-        { _id: sessionId, userId },
-        { session: mongoSession },
+      const session = await studySessions.findOne<SessionWindow<LearnSession>>(
+        { _id: sessionId, userId, mode: 'learn' },
+        { session: mongoSession, projection: sessionProjection('learn') },
       );
 
       if (!session || session.mode !== 'learn') {
@@ -318,7 +331,7 @@ export async function submitLearnAnswer(
         };
       }
 
-      const item = session.items[session.index];
+      const item = sessionItem(session);
 
       if (
         !item ||
@@ -394,14 +407,30 @@ export async function submitLearnAnswer(
       session.version += 1;
       session.draftAnswer = '';
 
-      const complete = session.index >= session.items.length;
+      const complete = session.index >= sessionTotal(session);
 
       session.phase = complete ? 'complete' : 'front';
       session.active = !complete;
 
-      await studySessions.replaceOne({ _id: sessionId, userId }, session, {
-        session: mongoSession,
-      });
+      const saved = await studySessions.updateOne(
+        { _id: sessionId, userId, mode: 'learn', active: true, version },
+        {
+          $set: {
+            index: session.index,
+            version: session.version,
+            draftAnswer: '',
+            phase: session.phase,
+            active: session.active,
+          },
+        },
+        { session: mongoSession },
+      );
+      if (saved.matchedCount !== 1) {
+        throw new ServiceError(
+          'conflict',
+          'Phiên vừa thay đổi ở tab khác. Hãy tải lại.',
+        );
+      }
 
       return {
         kind: 'committed' as const,

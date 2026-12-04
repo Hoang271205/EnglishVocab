@@ -436,6 +436,23 @@ test(
       for (let i = 0; i < 5; i++) await inputs.nth(i).fill('hobby'[i]!);
       await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
       await page.getByText('Đúng rồi!', { exact: true }).waitFor();
+      await page.waitForFunction(
+        (count) =>
+          performance.getEntriesByName('review-answer-feedback').length >=
+          count,
+        warm + 1,
+      );
+      const timing = await page.evaluate(() => ({
+        response: performance.getEntriesByName('review-answer-response').at(-1)
+          ?.duration,
+        feedback: performance.getEntriesByName('review-answer-feedback').at(-1)
+          ?.duration,
+      }));
+      assert.ok(typeof timing.response === 'number' && timing.response >= 0);
+      assert.ok(
+        typeof timing.feedback === 'number' &&
+          timing.feedback >= timing.response,
+      );
       await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
       await page.locator('.cloze-cell input').first().waitFor();
     }

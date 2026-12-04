@@ -17,6 +17,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src extension tests scripts --max-warnings=0",
     "test": "node --import tsx --test tests/*.test.ts",
+    "test:review-performance": "NODE_ENV=production npm run build:frontend && node --import tsx --test tests/performance/review-latency.test.ts",
+    "test:study-integration": "node --import tsx --test tests/integration/study-session.test.ts",
     "test:navigation": "npm run build:frontend && node --import tsx --test tests/browser/navigation.test.ts",
     "check": "npm run typecheck && npm run lint && npm test",
     "check:gate": "node scripts/check-gate.mjs",

@@ -1,3 +1,4 @@
+import { timeStage } from './observability/timing.js';
 import express from 'express';
 import { observeRequests } from './middleware/request-observation.js';
 import type { ErrorRequestHandler } from 'express';
@@ -47,7 +48,19 @@ export function createApp({
   });
 
   // Static assets do not need to read or touch authentication sessions.
-  app.use('/api', createSessionMiddleware());
+  const sessionMiddleware = createSessionMiddleware();
+  app.use('/api', (request, response, next) => {
+    void timeStage(
+      'auth_session',
+      () =>
+        new Promise<void>((resolve, reject) => {
+          sessionMiddleware(request, response, (error?: unknown) => {
+            if (error) reject(error);
+            else resolve();
+          });
+        }),
+    ).then(() => next(), next);
+  });
   app.use('/api/auth', authRouter);
   app.use('/api/personal', personalRouter);
   app.use('/api/library', libraryRouter);
@@ -145,7 +158,13 @@ export function createApp({
     }
 
     if (!invalidJson) {
-      console.error(JSON.stringify({ event: 'api_error', requestId: response.locals.requestId, code: 'SERVER_ERROR' }));
+      console.error(
+        JSON.stringify({
+          event: 'api_error',
+          requestId: response.locals.requestId,
+          code: 'SERVER_ERROR',
+        }),
+      );
     }
 
     response.status(invalidJson ? 400 : 500).json({

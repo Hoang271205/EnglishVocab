@@ -1,5 +1,4 @@
-import { POLICY, ServiceError } from './types.js';
-import type { Level, Progress } from './types.js';
+import { ServiceError } from './types.js';
 
 
 export function normalizeAnswer(value: string): string {

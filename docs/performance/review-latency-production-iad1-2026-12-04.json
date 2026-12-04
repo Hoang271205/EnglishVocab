@@ -1,0 +1,853 @@
+{
+  "recordedAt": "2026-12-04T06:50:38.981Z",
+  "origin": "https://englishvocab-ten.vercel.app",
+  "nodeVersion": "v22.23.5",
+  "browserVersion": "158.0.8127.108",
+  "profile": {
+    "viewport": "390x844",
+    "cpuSlowdown": 4,
+    "extraBrowserLatencyMs": 80,
+    "downloadMbps": 5,
+    "uploadMbps": 1,
+    "concurrency": 1,
+    "dataset": "100 existing ready library entries; synthetic account and due progress; correct answers",
+    "groups": "first answer + 89 steady + 10 with >=6s idle before typing",
+    "coldStart": "Not forced; first-answer group is not proof of platform cold start",
+    "timing": "submit to frame callback after feedback DOM commit; receipt verified outside transaction"
+  },
+  "count": 100,
+  "p50Ms": 2475.9000000059605,
+  "p95Ms": 3709.2999999821186,
+  "maxMs": 4057.7999999821186,
+  "within1000ms": 0,
+  "groups": {
+    "first-answer": {
+      "count": 1,
+      "p50Ms": 2651.5,
+      "p95Ms": 2651.5,
+      "maxMs": 2651.5,
+      "within1000ms": 0
+    },
+    "steady": {
+      "count": 89,
+      "p50Ms": 2472.199999988079,
+      "p95Ms": 2681.9000000059605,
+      "maxMs": 3473,
+      "within1000ms": 0
+    },
+    "idle-6s": {
+      "count": 10,
+      "p50Ms": 3709.2999999821186,
+      "p95Ms": 4057.7999999821186,
+      "maxMs": 4057.7999999821186,
+      "within1000ms": 0
+    }
+  },
+  "samples": [
+    {
+      "index": 1,
+      "group": "first-answer",
+      "feedbackMs": 2651.5,
+      "responseMs": 2498.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=215.79, auth_user;dur=214.86, review_session_read;dur=217.11, review_receipt_read;dur=216.11, review_preference_read;dur=215.07, review_progress_read;dur=215.14, review_progress_write;dur=215.69, review_receipt_write;dur=217.07, review_session_write;dur=214.7, review_attempt;dur=1513.02, review_transaction;dur=1731.2",
+      "requestId": "4ba588ff-9cb7-4848-af75-fa67bc5c411b"
+    },
+    {
+      "index": 2,
+      "group": "steady",
+      "feedbackMs": 2570.7999999821186,
+      "responseMs": 2503.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.85, auth_user;dur=213.34, review_session_read;dur=214.62, review_receipt_read;dur=213.55, review_preference_read;dur=213.37, review_progress_read;dur=213.8, review_progress_write;dur=214.27, review_receipt_write;dur=214.1, review_session_write;dur=213.7, review_attempt;dur=1499.49, review_transaction;dur=1716.62",
+      "requestId": "c199aaa6-cf79-4ad6-a13a-db9cbdfe7459"
+    },
+    {
+      "index": 3,
+      "group": "steady",
+      "feedbackMs": 2462.399999976158,
+      "responseMs": 2451.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.43, auth_user;dur=213.28, review_session_read;dur=214.65, review_receipt_read;dur=213.08, review_preference_read;dur=213.18, review_progress_read;dur=213.31, review_progress_write;dur=213.6, review_receipt_write;dur=213.17, review_session_write;dur=221.98, review_attempt;dur=1503.2, review_transaction;dur=1718.55",
+      "requestId": "51407577-cfd5-43ee-a47c-fff046f888c2"
+    },
+    {
+      "index": 4,
+      "group": "steady",
+      "feedbackMs": 2659.5,
+      "responseMs": 2635.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.38, auth_user;dur=213.08, review_session_read;dur=214.01, review_receipt_read;dur=213.16, review_preference_read;dur=223.57, review_progress_read;dur=213.15, review_progress_write;dur=213.76, review_receipt_write;dur=212.96, review_session_write;dur=213.77, review_attempt;dur=1504.58, review_transaction;dur=1719.55",
+      "requestId": "6e852c4b-931a-4bc2-8d1c-45733a64a7b9"
+    },
+    {
+      "index": 5,
+      "group": "steady",
+      "feedbackMs": 2493,
+      "responseMs": 2476,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.63, auth_user;dur=216.97, review_session_read;dur=213.88, review_receipt_read;dur=213.12, review_preference_read;dur=213.03, review_progress_read;dur=213.25, review_progress_write;dur=213.37, review_receipt_write;dur=213.09, review_session_write;dur=213.5, review_attempt;dur=1493.57, review_transaction;dur=1709.05",
+      "requestId": "886d9c22-cce4-4bb0-8d7a-5a6c5ca2140d"
+    },
+    {
+      "index": 6,
+      "group": "steady",
+      "feedbackMs": 2560.2000000178814,
+      "responseMs": 2532.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.63, auth_user;dur=213.01, review_session_read;dur=214, review_receipt_read;dur=213.21, review_preference_read;dur=213.15, review_progress_read;dur=213.2, review_progress_write;dur=213.22, review_receipt_write;dur=213.22, review_session_write;dur=213.4, review_attempt;dur=1493.61, review_transaction;dur=1709.67",
+      "requestId": "de5c577e-bbbd-49dc-b2a6-36b79c244137"
+    },
+    {
+      "index": 7,
+      "group": "steady",
+      "feedbackMs": 2445.5999999940395,
+      "responseMs": 2431.800000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.33, auth_user;dur=213.15, review_session_read;dur=213.91, review_receipt_read;dur=213.06, review_preference_read;dur=213.05, review_progress_read;dur=213.39, review_progress_write;dur=213.31, review_receipt_write;dur=212.93, review_session_write;dur=213.27, review_attempt;dur=1493.09, review_transaction;dur=1709.1",
+      "requestId": "21c4c7e8-7945-4b1c-aaae-3acafbc7190d"
+    },
+    {
+      "index": 8,
+      "group": "steady",
+      "feedbackMs": 2484.5999999940395,
+      "responseMs": 2469,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.24, auth_user;dur=213.03, review_session_read;dur=213.82, review_receipt_read;dur=213.18, review_preference_read;dur=213.34, review_progress_read;dur=213.09, review_progress_write;dur=213.32, review_receipt_write;dur=223.66, review_session_write;dur=213.38, review_attempt;dur=1504.03, review_transaction;dur=1719.51",
+      "requestId": "03f65a83-ec24-47d6-92c2-8a635a8cc001"
+    },
+    {
+      "index": 9,
+      "group": "steady",
+      "feedbackMs": 2609,
+      "responseMs": 2592.7999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.47, auth_user;dur=213.09, review_session_read;dur=213.91, review_receipt_read;dur=213.58, review_preference_read;dur=213.08, review_progress_read;dur=213.16, review_progress_write;dur=213.53, review_receipt_write;dur=213.07, review_session_write;dur=213.44, review_attempt;dur=1493.99, review_transaction;dur=1709.48",
+      "requestId": "1af3dc01-0ad2-4b1e-9822-c49810009be8"
+    },
+    {
+      "index": 10,
+      "group": "steady",
+      "feedbackMs": 2477.399999976158,
+      "responseMs": 2458.2999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.48, auth_user;dur=213.12, review_session_read;dur=213.75, review_receipt_read;dur=213.33, review_preference_read;dur=213.19, review_progress_read;dur=213.11, review_progress_write;dur=213.21, review_receipt_write;dur=213.17, review_session_write;dur=213.28, review_attempt;dur=1493.57, review_transaction;dur=1709.09",
+      "requestId": "adecd292-4ebc-4cdc-b0da-9083d268fe2e"
+    },
+    {
+      "index": 11,
+      "group": "steady",
+      "feedbackMs": 2446.199999988079,
+      "responseMs": 2434.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.32, auth_user;dur=215.77, review_session_read;dur=213.63, review_receipt_read;dur=213.1, review_preference_read;dur=213.14, review_progress_read;dur=213.15, review_progress_write;dur=213.33, review_receipt_write;dur=213.04, review_session_write;dur=213.65, review_attempt;dur=1493.28, review_transaction;dur=1708.58",
+      "requestId": "cc8603bd-b7cf-4c4d-9a84-c07c5f2ca9bc"
+    },
+    {
+      "index": 12,
+      "group": "steady",
+      "feedbackMs": 2477.5999999940395,
+      "responseMs": 2467.199999988079,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.39, auth_user;dur=213.11, review_session_read;dur=213.64, review_receipt_read;dur=213.15, review_preference_read;dur=212.92, review_progress_read;dur=213.13, review_progress_write;dur=213.23, review_receipt_write;dur=213.02, review_session_write;dur=213.37, review_attempt;dur=1492.64, review_transaction;dur=1707.99",
+      "requestId": "b7b7fb32-8f4b-4c7e-82fa-5fd2f7f07a63"
+    },
+    {
+      "index": 13,
+      "group": "steady",
+      "feedbackMs": 2793.9000000059605,
+      "responseMs": 2635.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.4, auth_user;dur=213.05, review_session_read;dur=213.77, review_receipt_read;dur=213.04, review_preference_read;dur=212.95, review_progress_read;dur=213.05, review_progress_write;dur=213.32, review_receipt_write;dur=213, review_session_write;dur=213.28, review_attempt;dur=1492.5, review_transaction;dur=1708.77",
+      "requestId": "9801e759-2dd0-4cd5-b4c3-144e30ee7f1e"
+    },
+    {
+      "index": 14,
+      "group": "steady",
+      "feedbackMs": 2459.7000000178814,
+      "responseMs": 2448.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.77, auth_user;dur=213.46, review_session_read;dur=213.66, review_receipt_read;dur=213.27, review_preference_read;dur=213.37, review_progress_read;dur=213.29, review_progress_write;dur=213.25, review_receipt_write;dur=212.86, review_session_write;dur=213.19, review_attempt;dur=1493, review_transaction;dur=1708.96",
+      "requestId": "ca56dcba-f4f7-4067-9f79-effe3626a4f4"
+    },
+    {
+      "index": 15,
+      "group": "steady",
+      "feedbackMs": 2466.199999988079,
+      "responseMs": 2442.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.5, auth_user;dur=213.03, review_session_read;dur=213.65, review_receipt_read;dur=217.67, review_preference_read;dur=213.05, review_progress_read;dur=213.2, review_progress_write;dur=213.26, review_receipt_write;dur=212.93, review_session_write;dur=213.38, review_attempt;dur=1497.29, review_transaction;dur=1712.36",
+      "requestId": "75b39acf-d90a-4011-aaa6-aa721c26ec3f"
+    },
+    {
+      "index": 16,
+      "group": "steady",
+      "feedbackMs": 2575.899999976158,
+      "responseMs": 2551,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.37, auth_user;dur=213.01, review_session_read;dur=213.63, review_receipt_read;dur=213.49, review_preference_read;dur=212.97, review_progress_read;dur=213.21, review_progress_write;dur=213.24, review_receipt_write;dur=212.81, review_session_write;dur=213.56, review_attempt;dur=1493.06, review_transaction;dur=1708.46",
+      "requestId": "593f3474-da3d-4472-9689-1428125d1287"
+    },
+    {
+      "index": 17,
+      "group": "steady",
+      "feedbackMs": 2508.2000000178814,
+      "responseMs": 2497,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=217.59, auth_user;dur=212.95, review_session_read;dur=213.74, review_receipt_read;dur=214.14, review_preference_read;dur=212.95, review_progress_read;dur=212.98, review_progress_write;dur=213.29, review_receipt_write;dur=212.95, review_session_write;dur=213.27, review_attempt;dur=1493.5, review_transaction;dur=1709.07",
+      "requestId": "7ebb945c-8e36-4a93-aee2-df946d3878a6"
+    },
+    {
+      "index": 18,
+      "group": "steady",
+      "feedbackMs": 2455.899999976158,
+      "responseMs": 2436,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.34, auth_user;dur=213.27, review_session_read;dur=213.57, review_receipt_read;dur=213.07, review_preference_read;dur=212.97, review_progress_read;dur=213.1, review_progress_write;dur=213.46, review_receipt_write;dur=212.99, review_session_write;dur=213.32, review_attempt;dur=1492.62, review_transaction;dur=1707.64",
+      "requestId": "c22c37d2-1ed2-4dce-9806-1236041dccf5"
+    },
+    {
+      "index": 19,
+      "group": "steady",
+      "feedbackMs": 2444.2000000178814,
+      "responseMs": 2432.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.4, auth_user;dur=213.12, review_session_read;dur=213.55, review_receipt_read;dur=212.94, review_preference_read;dur=213.09, review_progress_read;dur=213.17, review_progress_write;dur=213.06, review_receipt_write;dur=212.88, review_session_write;dur=213.35, review_attempt;dur=1492.18, review_transaction;dur=1707.58",
+      "requestId": "80a851bc-7996-444a-8aef-2b6542ea162f"
+    },
+    {
+      "index": 20,
+      "group": "steady",
+      "feedbackMs": 3473,
+      "responseMs": 3415.5,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.25, auth_user;dur=213.14, review_session_read;dur=213.74, review_receipt_read;dur=214.19, review_preference_read;dur=212.91, review_progress_read;dur=213.04, review_progress_write;dur=213.23, review_receipt_write;dur=212.86, review_session_write;dur=213.41, review_attempt;dur=1493.49, review_transaction;dur=1709.1",
+      "requestId": "d1d70936-852c-461d-83ae-b72c0dcf4555"
+    },
+    {
+      "index": 21,
+      "group": "steady",
+      "feedbackMs": 2457.5,
+      "responseMs": 2436.9000000059605,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.07, auth_user;dur=213.19, review_session_read;dur=213.78, review_receipt_read;dur=213, review_preference_read;dur=213.12, review_progress_read;dur=213.05, review_progress_write;dur=213.27, review_receipt_write;dur=212.9, review_session_write;dur=213.21, review_attempt;dur=1492.48, review_transaction;dur=1707.6",
+      "requestId": "c16bc168-7971-4843-a24a-3a6b6e51c9a6"
+    },
+    {
+      "index": 22,
+      "group": "steady",
+      "feedbackMs": 2464.5,
+      "responseMs": 2446.2000000178814,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.21, auth_user;dur=213.12, review_session_read;dur=213.66, review_receipt_read;dur=212.98, review_preference_read;dur=213.14, review_progress_read;dur=213.19, review_progress_write;dur=213.36, review_receipt_write;dur=212.91, review_session_write;dur=213.39, review_attempt;dur=1492.73, review_transaction;dur=1708.61",
+      "requestId": "9e3f3b90-8771-4cc8-9113-d309df26f3db"
+    },
+    {
+      "index": 23,
+      "group": "steady",
+      "feedbackMs": 2459.300000011921,
+      "responseMs": 2439.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.39, auth_user;dur=212.94, review_session_read;dur=213.87, review_receipt_read;dur=213.49, review_preference_read;dur=213.13, review_progress_read;dur=213.19, review_progress_write;dur=213.29, review_receipt_write;dur=212.94, review_session_write;dur=213.38, review_attempt;dur=1493.39, review_transaction;dur=1708.64",
+      "requestId": "a77d3373-f3cb-4344-b4ec-9d79f756d9e9"
+    },
+    {
+      "index": 24,
+      "group": "steady",
+      "feedbackMs": 2453.699999988079,
+      "responseMs": 2434.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.54, auth_user;dur=212.9, review_session_read;dur=213.51, review_receipt_read;dur=213.29, review_preference_read;dur=212.95, review_progress_read;dur=213.11, review_progress_write;dur=213.23, review_receipt_write;dur=212.9, review_session_write;dur=213.14, review_attempt;dur=1492.23, review_transaction;dur=1708.4",
+      "requestId": "b6af27b2-ed91-4ca9-9177-2a029b0bd057"
+    },
+    {
+      "index": 25,
+      "group": "steady",
+      "feedbackMs": 2443.100000023842,
+      "responseMs": 2432.300000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.35, auth_user;dur=212.86, review_session_read;dur=213.63, review_receipt_read;dur=212.94, review_preference_read;dur=212.88, review_progress_read;dur=213.01, review_progress_write;dur=213.22, review_receipt_write;dur=212.82, review_session_write;dur=213.23, review_attempt;dur=1491.83, review_transaction;dur=1707.3",
+      "requestId": "98ea8dd0-ac45-44ad-b583-5a54523aa947"
+    },
+    {
+      "index": 26,
+      "group": "steady",
+      "feedbackMs": 2476.9000000059605,
+      "responseMs": 2467.699999988079,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.46, auth_user;dur=212.88, review_session_read;dur=213.56, review_receipt_read;dur=212.94, review_preference_read;dur=212.96, review_progress_read;dur=213.15, review_progress_write;dur=213.4, review_receipt_write;dur=212.98, review_session_write;dur=213.23, review_attempt;dur=1492.76, review_transaction;dur=1708.09",
+      "requestId": "9cba956e-ed4b-4b6a-8d92-3eaa0445f910"
+    },
+    {
+      "index": 27,
+      "group": "steady",
+      "feedbackMs": 2539.699999988079,
+      "responseMs": 2510.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.19, auth_user;dur=212.99, review_session_read;dur=213.53, review_receipt_read;dur=213.08, review_preference_read;dur=212.87, review_progress_read;dur=213.05, review_progress_write;dur=213.06, review_receipt_write;dur=213.15, review_session_write;dur=213.29, review_attempt;dur=1492.13, review_transaction;dur=1707.38",
+      "requestId": "1cf1fa5f-ce93-4579-96b7-f9ce4f78a3d1"
+    },
+    {
+      "index": 28,
+      "group": "steady",
+      "feedbackMs": 2541.5,
+      "responseMs": 2523.300000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.4, auth_user;dur=212.77, review_session_read;dur=213.81, review_receipt_read;dur=213.05, review_preference_read;dur=213, review_progress_read;dur=213.16, review_progress_write;dur=213.15, review_receipt_write;dur=212.86, review_session_write;dur=213.26, review_attempt;dur=1492.39, review_transaction;dur=1707.92",
+      "requestId": "9a2152d2-84cd-4254-8fd8-f67a47247d3f"
+    },
+    {
+      "index": 29,
+      "group": "steady",
+      "feedbackMs": 2464.899999976158,
+      "responseMs": 2447.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.22, auth_user;dur=212.88, review_session_read;dur=213.63, review_receipt_read;dur=213.24, review_preference_read;dur=213.13, review_progress_read;dur=213.24, review_progress_write;dur=214.7, review_receipt_write;dur=212.84, review_session_write;dur=213.21, review_attempt;dur=1494.1, review_transaction;dur=1710.74",
+      "requestId": "9dbc5950-034a-4c52-97ea-36c894bf9350"
+    },
+    {
+      "index": 30,
+      "group": "steady",
+      "feedbackMs": 2681.9000000059605,
+      "responseMs": 2642.199999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.2, auth_user;dur=213.21, review_session_read;dur=213.61, review_receipt_read;dur=212.94, review_preference_read;dur=212.91, review_progress_read;dur=214.23, review_progress_write;dur=213.2, review_receipt_write;dur=212.81, review_session_write;dur=213.29, review_attempt;dur=1493.08, review_transaction;dur=1708.66",
+      "requestId": "e6aaa1fa-9b88-4a42-ac5a-5b6c6e360023"
+    },
+    {
+      "index": 31,
+      "group": "steady",
+      "feedbackMs": 2478,
+      "responseMs": 2461.2000000178814,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=217.33, auth_user;dur=214.21, review_session_read;dur=213.72, review_receipt_read;dur=212.92, review_preference_read;dur=212.93, review_progress_read;dur=213.24, review_progress_write;dur=213.28, review_receipt_write;dur=212.9, review_session_write;dur=213.41, review_attempt;dur=1492.55, review_transaction;dur=1708.08",
+      "requestId": "b57d2767-e50c-43db-ac30-47b77f55bef9"
+    },
+    {
+      "index": 32,
+      "group": "steady",
+      "feedbackMs": 2626.0999999940395,
+      "responseMs": 2611.699999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.49, auth_user;dur=212.92, review_session_read;dur=213.73, review_receipt_read;dur=213.07, review_preference_read;dur=212.93, review_progress_read;dur=213.09, review_progress_write;dur=214.54, review_receipt_write;dur=212.98, review_session_write;dur=213.46, review_attempt;dur=1493.97, review_transaction;dur=1709.25",
+      "requestId": "fc28fabb-f299-46b9-9eb6-6c6323dd2f6b"
+    },
+    {
+      "index": 33,
+      "group": "steady",
+      "feedbackMs": 2536.4000000059605,
+      "responseMs": 2516.300000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.47, auth_user;dur=213.12, review_session_read;dur=213.51, review_receipt_read;dur=212.91, review_preference_read;dur=213.11, review_progress_read;dur=213.12, review_progress_write;dur=213.16, review_receipt_write;dur=212.96, review_session_write;dur=213.31, review_attempt;dur=1492.19, review_transaction;dur=1707.22",
+      "requestId": "e6bcee51-ff93-4bf8-8df8-a2a5e971772e"
+    },
+    {
+      "index": 34,
+      "group": "steady",
+      "feedbackMs": 2550.9000000059605,
+      "responseMs": 2509.800000011921,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.41, auth_user;dur=213.05, review_session_read;dur=213.65, review_receipt_read;dur=213.05, review_preference_read;dur=213.05, review_progress_read;dur=213.22, review_progress_write;dur=213.14, review_receipt_write;dur=212.75, review_session_write;dur=213.38, review_attempt;dur=1492.39, review_transaction;dur=1707.94",
+      "requestId": "4ef4eb5e-4a4f-4f7b-b03f-67c11f82f378"
+    },
+    {
+      "index": 35,
+      "group": "steady",
+      "feedbackMs": 2468.4000000059605,
+      "responseMs": 2445.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.34, auth_user;dur=213.13, review_session_read;dur=213.69, review_receipt_read;dur=212.93, review_preference_read;dur=212.99, review_progress_read;dur=213.24, review_progress_write;dur=213.24, review_receipt_write;dur=212.83, review_session_write;dur=213.27, review_attempt;dur=1492.36, review_transaction;dur=1707.94",
+      "requestId": "7c1d3d87-6099-4552-bc31-08b1c960c801"
+    },
+    {
+      "index": 36,
+      "group": "steady",
+      "feedbackMs": 2540,
+      "responseMs": 2467.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.12, auth_user;dur=213.19, review_session_read;dur=213.74, review_receipt_read;dur=212.97, review_preference_read;dur=213.1, review_progress_read;dur=213.24, review_progress_write;dur=213.23, review_receipt_write;dur=212.81, review_session_write;dur=213.29, review_attempt;dur=1492.48, review_transaction;dur=1707.92",
+      "requestId": "fb12ab31-c249-4b57-a996-ce03b2bfb0b9"
+    },
+    {
+      "index": 37,
+      "group": "steady",
+      "feedbackMs": 2743.199999988079,
+      "responseMs": 2594.800000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.24, auth_user;dur=212.79, review_session_read;dur=213.61, review_receipt_read;dur=212.98, review_preference_read;dur=213.08, review_progress_read;dur=212.97, review_progress_write;dur=213.09, review_receipt_write;dur=212.98, review_session_write;dur=213.28, review_attempt;dur=1492.16, review_transaction;dur=1707.53",
+      "requestId": "40d0dc1c-6c30-4a37-9b27-d1ddcad725af"
+    },
+    {
+      "index": 38,
+      "group": "steady",
+      "feedbackMs": 2475.399999976158,
+      "responseMs": 2463.2999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.47, auth_user;dur=227.3, review_session_read;dur=214.08, review_receipt_read;dur=213.18, review_preference_read;dur=213.04, review_progress_read;dur=213.37, review_progress_write;dur=213.33, review_receipt_write;dur=212.96, review_session_write;dur=213.27, review_attempt;dur=1493.33, review_transaction;dur=1709.25",
+      "requestId": "7b522089-d141-4cc6-bf90-0eea54457d15"
+    },
+    {
+      "index": 39,
+      "group": "steady",
+      "feedbackMs": 2463.5,
+      "responseMs": 2438.5999999940395,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.22, auth_user;dur=213, review_session_read;dur=213.66, review_receipt_read;dur=213.02, review_preference_read;dur=212.92, review_progress_read;dur=213.01, review_progress_write;dur=213.08, review_receipt_write;dur=212.91, review_session_write;dur=213.16, review_attempt;dur=1491.93, review_transaction;dur=1706.96",
+      "requestId": "17970ef6-78a6-479d-9eed-409d36f025be"
+    },
+    {
+      "index": 40,
+      "group": "steady",
+      "feedbackMs": 2493.0999999940395,
+      "responseMs": 2467.2000000178814,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.39, auth_user;dur=212.93, review_session_read;dur=213.95, review_receipt_read;dur=212.95, review_preference_read;dur=213.48, review_progress_read;dur=213.16, review_progress_write;dur=213.12, review_receipt_write;dur=212.78, review_session_write;dur=213.55, review_attempt;dur=1493.1, review_transaction;dur=1708.61",
+      "requestId": "4ad84a53-4416-4da0-a4ef-30bef797be2f"
+    },
+    {
+      "index": 41,
+      "group": "steady",
+      "feedbackMs": 2477.9000000059605,
+      "responseMs": 2440.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.52, auth_user;dur=213, review_session_read;dur=213.65, review_receipt_read;dur=212.81, review_preference_read;dur=213.07, review_progress_read;dur=213.16, review_progress_write;dur=213.34, review_receipt_write;dur=212.87, review_session_write;dur=213.38, review_attempt;dur=1492.38, review_transaction;dur=1707.57",
+      "requestId": "4b437af7-67e7-4b24-a879-e79b420bfbd2"
+    },
+    {
+      "index": 42,
+      "group": "steady",
+      "feedbackMs": 2532.5,
+      "responseMs": 2506.600000023842,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.08, auth_user;dur=212.91, review_session_read;dur=213.59, review_receipt_read;dur=247.16, review_preference_read;dur=213, review_progress_read;dur=222.58, review_progress_write;dur=213.58, review_receipt_write;dur=212.9, review_session_write;dur=213.21, review_attempt;dur=1536.13, review_transaction;dur=1751.74",
+      "requestId": "8b742e01-5952-43d6-b061-cdf6a272ac9f"
+    },
+    {
+      "index": 43,
+      "group": "steady",
+      "feedbackMs": 2462.800000011921,
+      "responseMs": 2435.800000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=215.32, auth_user;dur=212.95, review_session_read;dur=213.57, review_receipt_read;dur=212.96, review_preference_read;dur=212.86, review_progress_read;dur=213.12, review_progress_write;dur=213.19, review_receipt_write;dur=212.84, review_session_write;dur=213.18, review_attempt;dur=1491.82, review_transaction;dur=1706.71",
+      "requestId": "d6de4d03-f8c6-4513-8f58-4adfe0fc373f"
+    },
+    {
+      "index": 44,
+      "group": "steady",
+      "feedbackMs": 2475.9000000059605,
+      "responseMs": 2450.800000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.18, auth_user;dur=212.86, review_session_read;dur=213.64, review_receipt_read;dur=213.09, review_preference_read;dur=212.93, review_progress_read;dur=212.96, review_progress_write;dur=213.34, review_receipt_write;dur=212.87, review_session_write;dur=224.48, review_attempt;dur=1503.41, review_transaction;dur=1718.72",
+      "requestId": "b4f432f4-5ebb-4f2f-9630-39e3bd73ecfd"
+    },
+    {
+      "index": 45,
+      "group": "steady",
+      "feedbackMs": 2661.0999999940395,
+      "responseMs": 2633.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.17, auth_user;dur=213.13, review_session_read;dur=213.43, review_receipt_read;dur=212.97, review_preference_read;dur=212.98, review_progress_read;dur=213.36, review_progress_write;dur=213.4, review_receipt_write;dur=212.99, review_session_write;dur=213.27, review_attempt;dur=1492.51, review_transaction;dur=1707.57",
+      "requestId": "792c98cd-69ac-4ccb-bad6-433be9083b4c"
+    },
+    {
+      "index": 46,
+      "group": "steady",
+      "feedbackMs": 2440.9000000059605,
+      "responseMs": 2429.2000000178814,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.25, auth_user;dur=213.05, review_session_read;dur=213.6, review_receipt_read;dur=213.15, review_preference_read;dur=212.78, review_progress_read;dur=212.93, review_progress_write;dur=213.25, review_receipt_write;dur=212.82, review_session_write;dur=213.19, review_attempt;dur=1491.81, review_transaction;dur=1707.39",
+      "requestId": "66c5ef8e-2423-4e96-9819-13c74a209929"
+    },
+    {
+      "index": 47,
+      "group": "steady",
+      "feedbackMs": 2466.4000000059605,
+      "responseMs": 2447.0999999940395,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.16, auth_user;dur=227.13, review_session_read;dur=213.91, review_receipt_read;dur=213.04, review_preference_read;dur=212.91, review_progress_read;dur=213.89, review_progress_write;dur=213.3, review_receipt_write;dur=212.89, review_session_write;dur=213.51, review_attempt;dur=1493.62, review_transaction;dur=1708.95",
+      "requestId": "53292b32-3a2f-475c-aeed-92f73197d9b4"
+    },
+    {
+      "index": 48,
+      "group": "steady",
+      "feedbackMs": 2441.7000000178814,
+      "responseMs": 2428.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.32, auth_user;dur=213, review_session_read;dur=214.86, review_receipt_read;dur=212.89, review_preference_read;dur=213.03, review_progress_read;dur=213.09, review_progress_write;dur=213.24, review_receipt_write;dur=213.29, review_session_write;dur=213.19, review_attempt;dur=1493.68, review_transaction;dur=1708.84",
+      "requestId": "12ea5f50-da3d-465a-b7db-acbe2b9ad603"
+    },
+    {
+      "index": 49,
+      "group": "steady",
+      "feedbackMs": 2441.0999999940395,
+      "responseMs": 2431,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.11, auth_user;dur=213.06, review_session_read;dur=213.62, review_receipt_read;dur=213.02, review_preference_read;dur=213.17, review_progress_read;dur=212.9, review_progress_write;dur=218.14, review_receipt_write;dur=212.78, review_session_write;dur=213.25, review_attempt;dur=1496.98, review_transaction;dur=1712.21",
+      "requestId": "a1af2cab-c767-4103-9117-a055201132b9"
+    },
+    {
+      "index": 50,
+      "group": "steady",
+      "feedbackMs": 2461.100000023842,
+      "responseMs": 2441.2000000178814,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.2, auth_user;dur=212.97, review_session_read;dur=213.6, review_receipt_read;dur=212.89, review_preference_read;dur=212.92, review_progress_read;dur=212.93, review_progress_write;dur=213.23, review_receipt_write;dur=213.01, review_session_write;dur=213.31, review_attempt;dur=1492.06, review_transaction;dur=1707.55",
+      "requestId": "0f59002c-3d2b-4721-9211-5a971d22349e"
+    },
+    {
+      "index": 51,
+      "group": "steady",
+      "feedbackMs": 2444.5,
+      "responseMs": 2422.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.03, auth_user;dur=213.15, review_session_read;dur=213.77, review_receipt_read;dur=212.98, review_preference_read;dur=213, review_progress_read;dur=212.91, review_progress_write;dur=213.07, review_receipt_write;dur=212.69, review_session_write;dur=213.18, review_attempt;dur=1491.7, review_transaction;dur=1706.65",
+      "requestId": "f235d412-fbd6-4d4e-8cd9-2dd44906ba30"
+    },
+    {
+      "index": 52,
+      "group": "steady",
+      "feedbackMs": 2461.199999988079,
+      "responseMs": 2447.199999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.16, auth_user;dur=213.09, review_session_read;dur=213.62, review_receipt_read;dur=213.02, review_preference_read;dur=212.84, review_progress_read;dur=213.43, review_progress_write;dur=213.3, review_receipt_write;dur=212.79, review_session_write;dur=213.3, review_attempt;dur=1492.4, review_transaction;dur=1707.54",
+      "requestId": "f75ed5b9-cc9e-4995-a2db-898c4c47c7e6"
+    },
+    {
+      "index": 53,
+      "group": "steady",
+      "feedbackMs": 2493.600000023842,
+      "responseMs": 2483.600000023842,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.17, auth_user;dur=212.84, review_session_read;dur=213.44, review_receipt_read;dur=212.94, review_preference_read;dur=212.96, review_progress_read;dur=212.94, review_progress_write;dur=213.02, review_receipt_write;dur=212.8, review_session_write;dur=213.19, review_attempt;dur=1491.38, review_transaction;dur=1706.75",
+      "requestId": "f72e5a63-b365-49cd-b13a-e1c423ec9486"
+    },
+    {
+      "index": 54,
+      "group": "steady",
+      "feedbackMs": 2459.2000000178814,
+      "responseMs": 2449.300000011921,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.21, auth_user;dur=212.92, review_session_read;dur=213.65, review_receipt_read;dur=213.02, review_preference_read;dur=212.96, review_progress_read;dur=212.99, review_progress_write;dur=213.19, review_receipt_write;dur=212.78, review_session_write;dur=213.13, review_attempt;dur=1491.87, review_transaction;dur=1707.22",
+      "requestId": "9f58824e-4e7a-4099-8d2f-f65c545ebf7a"
+    },
+    {
+      "index": 55,
+      "group": "steady",
+      "feedbackMs": 2446.0999999940395,
+      "responseMs": 2435.199999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.19, auth_user;dur=212.89, review_session_read;dur=213.41, review_receipt_read;dur=212.87, review_preference_read;dur=212.81, review_progress_read;dur=213.25, review_progress_write;dur=213.32, review_receipt_write;dur=215.73, review_session_write;dur=213.04, review_attempt;dur=1494.58, review_transaction;dur=1709.59",
+      "requestId": "c5667555-2f72-4a76-91e6-7be4e5617721"
+    },
+    {
+      "index": 56,
+      "group": "steady",
+      "feedbackMs": 2542.0999999940395,
+      "responseMs": 2528.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=232.06, auth_user;dur=213.34, review_session_read;dur=213.67, review_receipt_read;dur=213.13, review_preference_read;dur=213.1, review_progress_read;dur=213.09, review_progress_write;dur=213.53, review_receipt_write;dur=212.9, review_session_write;dur=213.18, review_attempt;dur=1492.7, review_transaction;dur=1708.31",
+      "requestId": "8ff046a5-c156-4261-ab1a-7cb8c3b3eed7"
+    },
+    {
+      "index": 57,
+      "group": "steady",
+      "feedbackMs": 2442.4000000059605,
+      "responseMs": 2432.699999988079,
+      "serverTiming": "db_connect;dur=0.02, db_checkout;dur=0, auth_session;dur=213.3, auth_user;dur=212.99, review_session_read;dur=213.64, review_receipt_read;dur=212.82, review_preference_read;dur=212.84, review_progress_read;dur=212.98, review_progress_write;dur=213.05, review_receipt_write;dur=212.75, review_session_write;dur=213.27, review_attempt;dur=1491.45, review_transaction;dur=1706.98",
+      "requestId": "5bb5a8fd-759e-49dd-a47f-6e027c18746b"
+    },
+    {
+      "index": 58,
+      "group": "steady",
+      "feedbackMs": 2462.5,
+      "responseMs": 2431.2000000178814,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.28, auth_user;dur=212.91, review_session_read;dur=213.69, review_receipt_read;dur=212.88, review_preference_read;dur=213.27, review_progress_read;dur=213.06, review_progress_write;dur=213.2, review_receipt_write;dur=213.19, review_session_write;dur=213.08, review_attempt;dur=1492.47, review_transaction;dur=1707.37",
+      "requestId": "16dd1a3a-4bb6-46b2-8495-b9ac5083e88e"
+    },
+    {
+      "index": 59,
+      "group": "steady",
+      "feedbackMs": 2535,
+      "responseMs": 2507.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.18, auth_user;dur=212.91, review_session_read;dur=213.71, review_receipt_read;dur=213.12, review_preference_read;dur=212.87, review_progress_read;dur=213.07, review_progress_write;dur=213.17, review_receipt_write;dur=212.71, review_session_write;dur=213.24, review_attempt;dur=1492.03, review_transaction;dur=1707.29",
+      "requestId": "78e3f8a4-1ae3-4cf3-8d1c-4324bc6eeac9"
+    },
+    {
+      "index": 60,
+      "group": "steady",
+      "feedbackMs": 2462.699999988079,
+      "responseMs": 2437.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.2, auth_user;dur=213.09, review_session_read;dur=213.94, review_receipt_read;dur=212.95, review_preference_read;dur=212.95, review_progress_read;dur=212.96, review_progress_write;dur=213.28, review_receipt_write;dur=212.8, review_session_write;dur=213.34, review_attempt;dur=1492.32, review_transaction;dur=1707.57",
+      "requestId": "06d71c75-63bb-45d7-8d7e-244e344214fa"
+    },
+    {
+      "index": 61,
+      "group": "steady",
+      "feedbackMs": 2472.199999988079,
+      "responseMs": 2458.0999999940395,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=3, auth_session;dur=213.13, auth_user;dur=212.99, review_session_read;dur=213.64, review_receipt_read;dur=213, review_preference_read;dur=212.94, review_progress_read;dur=213.15, review_progress_write;dur=213.23, review_receipt_write;dur=212.76, review_session_write;dur=213.42, review_attempt;dur=1492.25, review_transaction;dur=1708.36",
+      "requestId": "c6aa9de3-2cc0-4f63-83ac-e8ba6e93b152"
+    },
+    {
+      "index": 62,
+      "group": "steady",
+      "feedbackMs": 2675.5999999940395,
+      "responseMs": 2656.300000011921,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.23, auth_user;dur=213.22, review_session_read;dur=219.8, review_receipt_read;dur=212.99, review_preference_read;dur=212.95, review_progress_read;dur=213.11, review_progress_write;dur=213.24, review_receipt_write;dur=212.86, review_session_write;dur=213.17, review_attempt;dur=1498.23, review_transaction;dur=1713.33",
+      "requestId": "09437376-2db5-492c-a6b8-a5672017abd0"
+    },
+    {
+      "index": 63,
+      "group": "steady",
+      "feedbackMs": 2491.800000011921,
+      "responseMs": 2481.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.67, auth_user;dur=212.96, review_session_read;dur=213.59, review_receipt_read;dur=212.87, review_preference_read;dur=212.96, review_progress_read;dur=213.06, review_progress_write;dur=213.05, review_receipt_write;dur=213.29, review_session_write;dur=213.56, review_attempt;dur=1492.47, review_transaction;dur=1707.68",
+      "requestId": "dc139eaa-7832-4502-bc0d-e524dcf4cc61"
+    },
+    {
+      "index": 64,
+      "group": "steady",
+      "feedbackMs": 2542.5999999940395,
+      "responseMs": 2526.7999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.74, auth_user;dur=212.93, review_session_read;dur=213.81, review_receipt_read;dur=212.96, review_preference_read;dur=212.95, review_progress_read;dur=213.08, review_progress_write;dur=213.27, review_receipt_write;dur=212.9, review_session_write;dur=213.65, review_attempt;dur=1492.78, review_transaction;dur=1709.03",
+      "requestId": "253f248f-b8b4-4544-8118-c3c1977d8cc7"
+    },
+    {
+      "index": 65,
+      "group": "steady",
+      "feedbackMs": 2440.9000000059605,
+      "responseMs": 2429.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.34, auth_user;dur=212.8, review_session_read;dur=213.67, review_receipt_read;dur=212.95, review_preference_read;dur=213.18, review_progress_read;dur=213.05, review_progress_write;dur=213.18, review_receipt_write;dur=212.98, review_session_write;dur=213.19, review_attempt;dur=1492.35, review_transaction;dur=1707.61",
+      "requestId": "0b33e190-c8b4-4461-bf72-a67bf596351f"
+    },
+    {
+      "index": 66,
+      "group": "steady",
+      "feedbackMs": 2474,
+      "responseMs": 2458.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.19, auth_user;dur=213.01, review_session_read;dur=213.84, review_receipt_read;dur=213.05, review_preference_read;dur=212.94, review_progress_read;dur=213.05, review_progress_write;dur=213.06, review_receipt_write;dur=213.12, review_session_write;dur=213.59, review_attempt;dur=1492.76, review_transaction;dur=1707.94",
+      "requestId": "6d98e717-af87-4b87-a40a-9361e551ace0"
+    },
+    {
+      "index": 67,
+      "group": "steady",
+      "feedbackMs": 2524,
+      "responseMs": 2508.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.3, auth_user;dur=215.1, review_session_read;dur=213.77, review_receipt_read;dur=213.02, review_preference_read;dur=213.25, review_progress_read;dur=213.08, review_progress_write;dur=213.06, review_receipt_write;dur=216.51, review_session_write;dur=213.35, review_attempt;dur=1496.14, review_transaction;dur=1711.76",
+      "requestId": "d67f5072-5a7a-4941-9b39-ad4161f45b5c"
+    },
+    {
+      "index": 68,
+      "group": "steady",
+      "feedbackMs": 2442.5999999940395,
+      "responseMs": 2428,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=2, auth_session;dur=213.52, auth_user;dur=212.98, review_session_read;dur=213.61, review_receipt_read;dur=213.03, review_preference_read;dur=212.78, review_progress_read;dur=212.92, review_progress_write;dur=213.22, review_receipt_write;dur=212.86, review_session_write;dur=213.13, review_attempt;dur=1491.69, review_transaction;dur=1706.84",
+      "requestId": "67333d16-f74e-4d3a-af8c-ba1ba418cab8"
+    },
+    {
+      "index": 69,
+      "group": "steady",
+      "feedbackMs": 2449.600000023842,
+      "responseMs": 2436.7000000178814,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.21, auth_user;dur=212.86, review_session_read;dur=213.51, review_receipt_read;dur=213.04, review_preference_read;dur=213.08, review_progress_read;dur=213.02, review_progress_write;dur=213.1, review_receipt_write;dur=212.7, review_session_write;dur=213.42, review_attempt;dur=1491.96, review_transaction;dur=1708.13",
+      "requestId": "c2645640-fbcb-4a2e-86aa-b40705f8705a"
+    },
+    {
+      "index": 70,
+      "group": "steady",
+      "feedbackMs": 2492.9000000059605,
+      "responseMs": 2483.699999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.16, auth_user;dur=213.15, review_session_read;dur=213.77, review_receipt_read;dur=212.91, review_preference_read;dur=212.87, review_progress_read;dur=213.18, review_progress_write;dur=213.31, review_receipt_write;dur=212.81, review_session_write;dur=213.36, review_attempt;dur=1492.38, review_transaction;dur=1707.84",
+      "requestId": "732b9535-7338-4ca5-94e8-2bcfad1bc243"
+    },
+    {
+      "index": 71,
+      "group": "steady",
+      "feedbackMs": 2442.0999999940395,
+      "responseMs": 2432.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.11, auth_user;dur=213.02, review_session_read;dur=213.78, review_receipt_read;dur=212.97, review_preference_read;dur=212.95, review_progress_read;dur=212.98, review_progress_write;dur=213.27, review_receipt_write;dur=212.88, review_session_write;dur=213.47, review_attempt;dur=1492.45, review_transaction;dur=1707.86",
+      "requestId": "f1729ef7-d23f-4879-8fda-f5953fef44d1"
+    },
+    {
+      "index": 72,
+      "group": "steady",
+      "feedbackMs": 2461.0999999940395,
+      "responseMs": 2452.199999988079,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.4, auth_user;dur=212.91, review_session_read;dur=213.77, review_receipt_read;dur=213.05, review_preference_read;dur=212.88, review_progress_read;dur=213, review_progress_write;dur=213.1, review_receipt_write;dur=212.75, review_session_write;dur=213.2, review_attempt;dur=1491.9, review_transaction;dur=1707.3",
+      "requestId": "1b8a8615-6b3e-4c7e-bba9-2229e828378f"
+    },
+    {
+      "index": 73,
+      "group": "steady",
+      "feedbackMs": 2461.699999988079,
+      "responseMs": 2451.7999999821186,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.17, auth_user;dur=213.02, review_session_read;dur=213.64, review_receipt_read;dur=212.88, review_preference_read;dur=212.8, review_progress_read;dur=212.96, review_progress_write;dur=213.26, review_receipt_write;dur=212.79, review_session_write;dur=213.29, review_attempt;dur=1491.77, review_transaction;dur=1707.22",
+      "requestId": "fb35765b-3d27-47cd-a0ff-1184acefa933"
+    },
+    {
+      "index": 74,
+      "group": "steady",
+      "feedbackMs": 2444,
+      "responseMs": 2429.9000000059605,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.22, auth_user;dur=212.98, review_session_read;dur=213.64, review_receipt_read;dur=212.96, review_preference_read;dur=213, review_progress_read;dur=213.02, review_progress_write;dur=213.17, review_receipt_write;dur=212.83, review_session_write;dur=213.18, review_attempt;dur=1491.96, review_transaction;dur=1707.36",
+      "requestId": "3d24f047-eeb9-4994-b5db-43b9955527a2"
+    },
+    {
+      "index": 75,
+      "group": "steady",
+      "feedbackMs": 2658.899999976158,
+      "responseMs": 2639.399999976158,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.75, auth_user;dur=212.97, review_session_read;dur=213.65, review_receipt_read;dur=212.94, review_preference_read;dur=212.83, review_progress_read;dur=212.99, review_progress_write;dur=216.47, review_receipt_write;dur=212.79, review_session_write;dur=213.5, review_attempt;dur=1495.29, review_transaction;dur=1710.85",
+      "requestId": "b737d236-a6a5-45d7-beb5-b0363ff8efd3"
+    },
+    {
+      "index": 76,
+      "group": "steady",
+      "feedbackMs": 2556.5999999940395,
+      "responseMs": 2536.5999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.27, auth_user;dur=215.2, review_session_read;dur=221.04, review_receipt_read;dur=212.81, review_preference_read;dur=213.48, review_progress_read;dur=213.08, review_progress_write;dur=213, review_receipt_write;dur=212.69, review_session_write;dur=213.2, review_attempt;dur=1499.46, review_transaction;dur=1721.56",
+      "requestId": "f61d3288-ebf0-4696-be8f-60ca0c2edf18"
+    },
+    {
+      "index": 77,
+      "group": "steady",
+      "feedbackMs": 2442.699999988079,
+      "responseMs": 2430.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.24, auth_user;dur=212.92, review_session_read;dur=213.43, review_receipt_read;dur=212.82, review_preference_read;dur=212.9, review_progress_read;dur=212.96, review_progress_write;dur=213.34, review_receipt_write;dur=212.78, review_session_write;dur=213.14, review_attempt;dur=1491.51, review_transaction;dur=1706.88",
+      "requestId": "49387fce-e27f-47ec-bf46-dae6ef664b61"
+    },
+    {
+      "index": 78,
+      "group": "steady",
+      "feedbackMs": 2442.199999988079,
+      "responseMs": 2431.7999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.41, auth_user;dur=212.78, review_session_read;dur=213.48, review_receipt_read;dur=212.75, review_preference_read;dur=212.94, review_progress_read;dur=213.23, review_progress_write;dur=213.12, review_receipt_write;dur=212.8, review_session_write;dur=213.15, review_attempt;dur=1491.58, review_transaction;dur=1707.32",
+      "requestId": "7714b19f-d5ae-45ab-b63c-54ac5eab288e"
+    },
+    {
+      "index": 79,
+      "group": "steady",
+      "feedbackMs": 2676.699999988079,
+      "responseMs": 2654.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.13, auth_user;dur=212.98, review_session_read;dur=213.74, review_receipt_read;dur=213.19, review_preference_read;dur=212.91, review_progress_read;dur=213.02, review_progress_write;dur=213.15, review_receipt_write;dur=212.76, review_session_write;dur=213.18, review_attempt;dur=1492.03, review_transaction;dur=1707.31",
+      "requestId": "66e5dfa7-87b2-4295-acb0-f397da107daf"
+    },
+    {
+      "index": 80,
+      "group": "steady",
+      "feedbackMs": 2460.0999999940395,
+      "responseMs": 2440,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=214.06, auth_user;dur=212.93, review_session_read;dur=213.42, review_receipt_read;dur=212.81, review_preference_read;dur=212.88, review_progress_read;dur=213.02, review_progress_write;dur=213.35, review_receipt_write;dur=212.75, review_session_write;dur=213.23, review_attempt;dur=1491.58, review_transaction;dur=1707.03",
+      "requestId": "ba49a8ac-252f-4414-9208-b930879fa735"
+    },
+    {
+      "index": 81,
+      "group": "steady",
+      "feedbackMs": 2449.5,
+      "responseMs": 2436,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.07, auth_user;dur=212.88, review_session_read;dur=213.82, review_receipt_read;dur=213.24, review_preference_read;dur=213.05, review_progress_read;dur=212.85, review_progress_write;dur=213.86, review_receipt_write;dur=212.93, review_session_write;dur=213.1, review_attempt;dur=1493.01, review_transaction;dur=1710.68",
+      "requestId": "6a68ef66-63d5-4a71-8610-1a9722b7307e"
+    },
+    {
+      "index": 82,
+      "group": "steady",
+      "feedbackMs": 2432.7000000178814,
+      "responseMs": 2418.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.07, auth_user;dur=213.03, review_session_read;dur=213.4, review_receipt_read;dur=212.8, review_preference_read;dur=212.97, review_progress_read;dur=213.06, review_progress_write;dur=213.09, review_receipt_write;dur=212.82, review_session_write;dur=213.39, review_attempt;dur=1491.63, review_transaction;dur=1706.81",
+      "requestId": "ce4901c2-5f21-406f-9a3c-a5d04d5d84b5"
+    },
+    {
+      "index": 83,
+      "group": "steady",
+      "feedbackMs": 2473.199999988079,
+      "responseMs": 2457.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.26, auth_user;dur=212.94, review_session_read;dur=213.5, review_receipt_read;dur=212.81, review_preference_read;dur=212.91, review_progress_read;dur=213, review_progress_write;dur=213.17, review_receipt_write;dur=212.81, review_session_write;dur=213.3, review_attempt;dur=1491.59, review_transaction;dur=1706.66",
+      "requestId": "c1581013-b471-45dd-b73c-0c3b5d83414f"
+    },
+    {
+      "index": 84,
+      "group": "steady",
+      "feedbackMs": 2440.4000000059605,
+      "responseMs": 2431.5,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=1, auth_session;dur=213.34, auth_user;dur=213.09, review_session_read;dur=213.6, review_receipt_read;dur=212.92, review_preference_read;dur=212.85, review_progress_read;dur=213.04, review_progress_write;dur=213.22, review_receipt_write;dur=212.93, review_session_write;dur=213.23, review_attempt;dur=1492.06, review_transaction;dur=1707.55",
+      "requestId": "b1b4b65a-61db-4f54-9df1-3f15b8653221"
+    },
+    {
+      "index": 85,
+      "group": "steady",
+      "feedbackMs": 2475.0999999940395,
+      "responseMs": 2464.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_checkout;dur=0, auth_session;dur=213.2, auth_user;dur=212.98, review_session_read;dur=213.52, review_receipt_read;dur=212.94, review_preference_read;dur=212.99, review_progress_read;dur=212.96, review_progress_write;dur=213.22, review_receipt_write;dur=212.7, review_session_write;dur=221.44, review_attempt;dur=1499.87, review_transaction;dur=1715.37",
+      "requestId": "0e6f12bb-eb30-4b0c-9392-bd3125306835"
+    },
+    {
+      "index": 86,
+      "group": "steady",
+      "feedbackMs": 2458.699999988079,
+      "responseMs": 2448.199999988079,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.17, auth_user;dur=212.86, review_session_read;dur=213.87, review_receipt_read;dur=212.92, review_preference_read;dur=212.92, review_progress_read;dur=213.02, review_progress_write;dur=213.49, review_receipt_write;dur=212.8, review_session_write;dur=213.62, review_attempt;dur=1492.73, review_transaction;dur=1707.76",
+      "requestId": "a113843c-8b4c-4c2c-91f5-d30071b72a05"
+    },
+    {
+      "index": 87,
+      "group": "steady",
+      "feedbackMs": 2460.399999976158,
+      "responseMs": 2444.7999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=214.75, auth_user;dur=212.86, review_session_read;dur=213.55, review_receipt_read;dur=212.9, review_preference_read;dur=212.98, review_progress_read;dur=213.1, review_progress_write;dur=213.08, review_receipt_write;dur=212.71, review_session_write;dur=213.19, review_attempt;dur=1491.66, review_transaction;dur=1706.72",
+      "requestId": "71c8ae41-5a79-4f2d-a7ab-a6583efa6b51"
+    },
+    {
+      "index": 88,
+      "group": "steady",
+      "feedbackMs": 2993.300000011921,
+      "responseMs": 2969.4000000059605,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=0, auth_session;dur=213.16, auth_user;dur=212.97, review_session_read;dur=213.64, review_receipt_read;dur=212.87, review_preference_read;dur=212.89, review_progress_read;dur=213.26, review_progress_write;dur=213.27, review_receipt_write;dur=212.81, review_session_write;dur=213.54, review_attempt;dur=1492.44, review_transaction;dur=1708.26",
+      "requestId": "991d72b8-3b7e-45af-b8eb-2cf2f3009d82"
+    },
+    {
+      "index": 89,
+      "group": "steady",
+      "feedbackMs": 2492.7999999821186,
+      "responseMs": 2480.5,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.23, auth_user;dur=212.97, review_session_read;dur=214.27, review_receipt_read;dur=212.9, review_preference_read;dur=212.99, review_progress_read;dur=213.03, review_progress_write;dur=213.1, review_receipt_write;dur=223.8, review_session_write;dur=213.28, review_attempt;dur=1503.46, review_transaction;dur=1719.24",
+      "requestId": "afb464de-37b5-4f60-9bdf-70d09c0c40f0"
+    },
+    {
+      "index": 90,
+      "group": "steady",
+      "feedbackMs": 2440.699999988079,
+      "responseMs": 2429.2999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_checkout;dur=1, auth_session;dur=213.33, auth_user;dur=212.8, review_session_read;dur=213.65, review_receipt_read;dur=212.81, review_preference_read;dur=212.98, review_progress_read;dur=213, review_progress_write;dur=213.04, review_receipt_write;dur=212.7, review_session_write;dur=213.32, review_attempt;dur=1491.66, review_transaction;dur=1707.13",
+      "requestId": "3664d05d-a277-41b7-87e8-21cbc427166f"
+    },
+    {
+      "index": 91,
+      "group": "idle-6s",
+      "feedbackMs": 3742.7999999821186,
+      "responseMs": 3729.899999976158,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1159, db_checkout;dur=1159, auth_session;dur=1384.36, auth_user;dur=224.58, review_session_read;dur=225.01, review_receipt_read;dur=224.3, review_preference_read;dur=224.53, review_progress_read;dur=224.62, review_progress_write;dur=224.74, review_receipt_write;dur=224.3, review_session_write;dur=224.68, review_attempt;dur=1572.35, review_transaction;dur=1799.45",
+      "requestId": "4091610d-3264-4579-a308-816f9a213124"
+    },
+    {
+      "index": 92,
+      "group": "idle-6s",
+      "feedbackMs": 3642.9000000059605,
+      "responseMs": 3627.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_connection_ready;dur=1121, db_checkout;dur=1121, auth_session;dur=1339.43, auth_user;dur=217.4, review_session_read;dur=218.16, review_receipt_read;dur=217.36, review_preference_read;dur=217.26, review_progress_read;dur=217.52, review_progress_write;dur=217.43, review_receipt_write;dur=217.29, review_session_write;dur=217.66, review_attempt;dur=1522.82, review_transaction;dur=1742.48",
+      "requestId": "01f4bb4d-d0b3-4016-9315-836da6f9f533"
+    },
+    {
+      "index": 93,
+      "group": "idle-6s",
+      "feedbackMs": 3826.2999999821186,
+      "responseMs": 3806,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1184, db_checkout;dur=1184, auth_session;dur=1413.62, auth_user;dur=229.77, review_session_read;dur=230.46, review_receipt_read;dur=229.72, review_preference_read;dur=229.77, review_progress_read;dur=230.18, review_progress_write;dur=229.76, review_receipt_write;dur=229.42, review_session_write;dur=230.07, review_attempt;dur=1609.49, review_transaction;dur=1841.77",
+      "requestId": "57d63a55-831d-4bcf-9787-7eb7b8b749a2"
+    },
+    {
+      "index": 94,
+      "group": "idle-6s",
+      "feedbackMs": 4057.7999999821186,
+      "responseMs": 4021.199999988079,
+      "serverTiming": "db_connect;dur=0, db_connection_ready;dur=1293, db_checkout;dur=1294, auth_session;dur=1545.69, auth_user;dur=251.98, review_session_read;dur=231.07, review_receipt_read;dur=230.13, review_preference_read;dur=230.22, review_progress_read;dur=230.59, review_progress_write;dur=230.54, review_receipt_write;dur=230.11, review_session_write;dur=230.38, review_attempt;dur=1613.18, review_transaction;dur=1845.73",
+      "requestId": "2bc983d9-0503-457e-8fce-1fdcb807dbbb"
+    },
+    {
+      "index": 95,
+      "group": "idle-6s",
+      "feedbackMs": 3575.0999999940395,
+      "responseMs": 3562.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1099, db_checkout;dur=1099, auth_session;dur=1312.12, auth_user;dur=212.84, review_session_read;dur=213.38, review_receipt_read;dur=212.89, review_preference_read;dur=213.03, review_progress_read;dur=212.89, review_progress_write;dur=220.04, review_receipt_write;dur=212.7, review_session_write;dur=212.95, review_attempt;dur=1498.05, review_transaction;dur=1713.1",
+      "requestId": "fe10e508-6f3b-4619-b679-c888ec73f6ba"
+    },
+    {
+      "index": 96,
+      "group": "idle-6s",
+      "feedbackMs": 3609.0999999940395,
+      "responseMs": 3594.0999999940395,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1111, db_checkout;dur=1111, auth_session;dur=1327.85, auth_user;dur=215.67, review_session_read;dur=216.41, review_receipt_read;dur=215.35, review_preference_read;dur=215.36, review_progress_read;dur=215.68, review_progress_write;dur=215.41, review_receipt_write;dur=215.39, review_session_write;dur=215.73, review_attempt;dur=1509.43, review_transaction;dur=1727.52",
+      "requestId": "f3b518de-f47a-4a5f-ac50-2c63d54490a0"
+    },
+    {
+      "index": 97,
+      "group": "idle-6s",
+      "feedbackMs": 3709.2999999821186,
+      "responseMs": 3696.199999988079,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1139, db_checkout;dur=1139, auth_session;dur=1360.01, auth_user;dur=220.65, review_session_read;dur=220.83, review_receipt_read;dur=220.16, review_preference_read;dur=220.33, review_progress_read;dur=231.99, review_progress_write;dur=220.48, review_receipt_write;dur=220.1, review_session_write;dur=220.47, review_attempt;dur=1554.48, review_transaction;dur=1777.21",
+      "requestId": "dfd145c5-c252-4c6e-b652-037e74d78e3d"
+    },
+    {
+      "index": 98,
+      "group": "idle-6s",
+      "feedbackMs": 3740.5,
+      "responseMs": 3722.2999999821186,
+      "serverTiming": "db_connect;dur=0, db_connection_ready;dur=1125, db_checkout;dur=1126, auth_session;dur=1344.58, auth_user;dur=218.47, review_session_read;dur=218.86, review_receipt_read;dur=222.67, review_preference_read;dur=218.43, review_progress_read;dur=218.58, review_progress_write;dur=218.5, review_receipt_write;dur=218.47, review_session_write;dur=218.62, review_attempt;dur=1534.22, review_transaction;dur=1754.66",
+      "requestId": "be265fc6-2ba9-40b7-8f43-8312dafa57ea"
+    },
+    {
+      "index": 99,
+      "group": "idle-6s",
+      "feedbackMs": 3821.899999976158,
+      "responseMs": 3809.399999976158,
+      "serverTiming": "db_connect;dur=0, db_connection_ready;dur=1170, db_checkout;dur=1170, auth_session;dur=1397.66, auth_user;dur=227.49, review_session_read;dur=228.11, review_receipt_read;dur=227.25, review_preference_read;dur=227.52, review_progress_read;dur=227.56, review_progress_write;dur=227.61, review_receipt_write;dur=227.61, review_session_write;dur=227.62, review_attempt;dur=1593.38, review_transaction;dur=1823.78",
+      "requestId": "50088245-740f-45d5-93b8-91e61ca3eea8"
+    },
+    {
+      "index": 100,
+      "group": "idle-6s",
+      "feedbackMs": 3656.699999988079,
+      "responseMs": 3636.7999999821186,
+      "serverTiming": "db_connect;dur=0.01, db_connection_ready;dur=1118, db_checkout;dur=1118, auth_session;dur=1334.87, auth_user;dur=216.96, review_session_read;dur=217.38, review_receipt_read;dur=216.69, review_preference_read;dur=216.81, review_progress_read;dur=216.71, review_progress_write;dur=217, review_receipt_write;dur=216.69, review_session_write;dur=219.83, review_attempt;dur=1521.26, review_transaction;dur=1740.6",
+      "requestId": "d376b082-6faf-4f74-bea5-fb2dbfdb7b06"
+    }
+  ],
+  "deploymentId": "dpl_5fwnMJMA76e3oF1d4UZ3B7c6jZDS",
+  "functionRegion": "iad1",
+  "databaseRegion": "AWS AP_SOUTHEAST_1",
+  "datasetSha256": "b342dd73a1e9f853d2f72ec5bb991416ead22399a1d698227e0962c0ad86baac",
+  "fixtureCleaned": true
+}

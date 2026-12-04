@@ -1,10 +1,11 @@
+import { recordReviewTiming } from './reviewTiming';
 import {
   clearStudyDraft,
   restoreStudyDraft,
   saveStudyDraft,
 } from '../studyDraft';
 import { announceFeedback } from '../../audio/experience';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { assembleAnswer } from '../../../domain/cloze';
 import { ApiError } from '../../api/client';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
@@ -25,6 +26,17 @@ export function useOnlineReviewSession(
   const [finishConfirmationOpen, setFinishConfirmationOpen] = useState(false);
 
   const action = useAsyncAction();
+  const answerStarted = useRef<number | null>(null);
+  useEffect(() => {
+    if (session?.phase !== 'feedback' || answerStarted.current === null) return;
+    const started = answerStarted.current;
+    answerStarted.current = null;
+    const frame = requestAnimationFrame(() => {
+      // Local diagnostics only. No answer, account or session data is recorded.
+      recordReviewTiming('review-answer-feedback', started);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [session]);
 
   const load = useCallback(
     (signal: AbortSignal) => reviewApi.session(sessionId, signal),
@@ -139,9 +151,13 @@ export function useOnlineReviewSession(
 
     setNotice(null);
 
+    const started = performance.now();
+    answerStarted.current = started;
     const result = await action.run((signal) =>
       reviewApi.submit(session, answer, forgotten, signal),
     );
+    recordReviewTiming('review-answer-response', started, Boolean(result));
+    if (!result) answerStarted.current = null;
 
     if (result) {
       apply(result.session);

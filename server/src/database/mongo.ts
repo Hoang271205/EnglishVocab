@@ -1,3 +1,4 @@
+import { recordTiming } from '../observability/timing.js';
 import { attachDatabasePool } from '@vercel/functions';
 import { MongoClient } from 'mongodb';
 import { env } from '../config/env.js';
@@ -10,6 +11,17 @@ export const client = new MongoClient(env.MONGODB_URI, {
   connectTimeoutMS: 8_000,
   socketTimeoutMS: 10_000,
 });
+
+// The driver reports checkout duration (including connection establishment when needed).
+client.on('connectionCheckedOut', (event) =>
+  recordTiming('db_checkout', event.durationMS),
+);
+client.on('connectionCheckOutFailed', (event) =>
+  recordTiming('db_checkout_failed', event.durationMS),
+);
+client.on('connectionReady', (event) =>
+  recordTiming('db_connection_ready', event.durationMS),
+);
 
 if (process.env.VERCEL === '1') attachDatabasePool(client);
 
